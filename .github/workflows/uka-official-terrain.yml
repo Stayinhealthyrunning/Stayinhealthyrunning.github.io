@@ -1,0 +1,42 @@
+name: UKA PAIN – import verified terrain only
+on:
+  push:
+    branches: ['codex/uka-map-import-20261221']
+    paths: ['.github/workflows/uka-official-terrain.yml']
+permissions:
+  contents: read
+jobs:
+  map:
+    if: github.repository == 'Stayinhealthyrunning/Stayinhealthyrunning.github.io' && github.ref == 'refs/heads/codex/uka-map-import-20261221'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Validate only UKA files and put them on the release branch
+        run: |
+          set -euo pipefail
+          cat .github/uka-terrain/part* > "$RUNNER_TEMP/terrain.zip"
+          echo "726f72ba47ce50f5bd0ac7f25c0f8fadcfc0fd5f9c883757f69b61db5abfa162  $RUNNER_TEMP/terrain.zip" | sha256sum -c -
+          git checkout --detach 4b3a086948900cb22c28251067b35065e7d8adc3
+          python - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          import os, json
+          with ZipFile(Path(os.environ["RUNNER_TEMP"])/"terrain.zip") as z:
+              target=Path("uka-pain-splits/terrain")
+              assert len(z.namelist())==939 and not target.exists()
+              for f in z.namelist():
+                  assert not f.startswith('/') and '..' not in f
+                  assert f.startswith(('detail/uka/','profiles/uka-','relief/uka','tracking/uka.','vendor/earcut')) or f in ('detail/crowns-shaded.webp','spar.json','relief/maps.json')
+              assert set(json.loads(z.read('relief/maps.json'))) == {'uka'}
+              assert {r['race'] for r in json.loads(z.read('spar.json'))} == {'uka'}
+              z.extractall(target)
+          PY
+          git add -- uka-pain-splits/terrain
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'Import four UKA reference tracks, relief and processed terrain tiles'
+          git push origin HEAD:refs/heads/codex/uka-pain-live-20261221
+          echo "Verified terrain $(git rev-parse HEAD)"
