@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#10382e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>UKA PAIN Splits · Loppanalys.se</title>
+<meta name="description" content="Följ UKA PAIN från 2021 till 2026. Välj distans, jämför egna tider och gör en personlig loppplan.">
+<link rel="canonical" href="https://www.loppanalys.se/uka-pain-splits/">
+<meta property="og:url" content="https://www.loppanalys.se/uka-pain-splits/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="UKA PAIN Splits · Loppanalys.se">
+<meta property="og:description" content="Välj distans och år, jämför tider och planera ditt lopp.">
+<meta property="og:image" content="https://www.loppanalys.se/uka-pain-splits/skog.webp">
+<meta property="og:image:alt" content="Två löpare på en stenig stig i skogen">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.loppanalys.se/uka-pain-splits/skog.webp">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="race.css">
+<script type="module" src="race.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#race-header">Till loppet</a>
+<header><div class="wrap bar">
+<a class="brand" href="https://www.loppanalys.se/"><img src="mark.svg" width="57" height="41" alt="">Loppanalys<span>.se</span></a>
+<nav aria-label="På sidan"><a href="#runner-finder">Resultat</a><a href="#direct-comparison">Jämför</a><a href="#personal-plan">Loppplan</a><a href="#course-history">Historik</a></nav>
+<button id="share" class="outline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="12" r="3"/><path d="m9 10.5 6-4m-6 7 6 4"/></svg>Dela</button>
+</div></header>
+<main class="wrap">
+<section id="race-header" class="hero" aria-labelledby="name">
+<img class="heroImg" fetchpriority="high" src="skog.webp" width="1600" height="819" alt="Illustration av två löpare längs en skogsstig">
+<div class="intro">
+<div class="eyebrow"><span class="raceTag">Trail</span><span id="review">Förhandsvisning</span></div>
+<h1 id="name">UKA PAIN</h1>
+<p id="editionLabel">Välj distans och år</p>
+<div class="pickers">
+<div><span id="distLabel" class="label">Distans</span><div id="distances" role="group" aria-labelledby="distLabel"></div></div>
+<label><span class="label">År</span><select id="year"></select></label>
+</div>
+</div>
+</section>
+<noscript><p>För att välja en distans och se analysen behöver du aktivera JavaScript. <a href="https://www.ukapain.se/resultat">Se arrangörens resultat.</a></p></noscript>
+<section id="race-facts" aria-labelledby="summaryTitle"><div class="sectionTop"><h2 id="summaryTitle">Loppet i siffror</h2><span id="summaryContext" aria-live="polite"></span></div><div class="facts" id="facts"></div><p id="qualifier"></p></section>
+<section class="box" id="runner-finder" aria-labelledby="findTitle">
+<div class="sectionTop"><h2 id="findTitle">Hitta din löpare</h2><span id="findingHelp"></span></div>
+<div class="findContent"><div id="sourceCopy"></div><a id="rr" target="_blank" rel="noopener noreferrer" class="btn">Öppna resultatlistan</a></div>
+<div id="lookup"></div>
+</section>
+<section id="runner-analysis" aria-label="Individuell analys" hidden></section>
+<section class="box" id="direct-comparison" aria-label="Direktjämförelse"></section>
+<section class="box" id="map-duel" aria-label="Kartduell"></section>
+<section class="box" id="personal-plan" aria-label="Personlig loppplan"></section>
+<section class="box" id="field-overview" aria-label="Fältets tider" hidden></section>
+<section id="course-history" class="box" aria-label="Historik"></section>
+<section id="results-database" class="box" aria-label="Resultatarkiv"></section>
+<section id="methodology" class="box" aria-label="Så fungerar analysen"></section>
+</main>
+<footer><div class="wrap"><a href="https://www.loppanalys.se/">Loppanalys.se</a><a href="https://www.ukapain.se/resultat" target="_blank" rel="noopener noreferrer">UKA PAIN</a><a href="https://www.loppanalys.se/integritet/">Integritet och rättelser</a><a href="#race-header">Till toppen</a></div></footer>
+<dialog id="info" aria-labelledby="infoTitle"><div class="sectionTop"><h2 id="infoTitle">Information</h2><button id="close" class="outline" autofocus>Stäng</button></div><div id="explain"></div></dialog>
+<div id="feedback" role="status" aria-live="polite"></div>
+</body></html>
