@@ -80,48 +80,8 @@ export function createV68Sampler(m){
 }
 // Keep the verified pilot heights in the byte-checked shared
 // bundle per region. Bind both the selector and package to the source GPX.
-const mountainRoutes={
-  "are-2022": [
-    "are",
-    "9dfd74be04e1d688b6a2861608f25b5739fa88db00c1c52452da76dcfa5c7af5"
-  ],
-  "are-2023": [
-    "are",
-    "91c9ca1b42b7f89905eecf1f73501c14cef646b12490022ad3fc4acc56ff161d"
-  ],
-  "fjallmaraton-arefjallen-100-2026": [
-    "are",
-    "1a0620bc1ba34db8a99820d47eed6189e207a75513a68e3cfa1a3744b79ce2e4"
-  ],
-  "fjallmaraton-arefjallen-27-2026": [
-    "are",
-    "281834aa451bf047a265312f9d4be44425fd205c3a76a342dbe9da8f4795575a"
-  ],
-  "fjallmaraton-arefjallen-45-2026": [
-    "are",
-    "affcf386848cc0f37b73f500a90f8dd64629336f2e1e86dee976292d8d18d802"
-  ],
-  "idre-renens-stig-2021": [
-    "idre",
-    "157600a4e7adc199b8ad0600be7f589b472410eef1d9c5b5690feed6d28c83a3"
-  ],
-  "idre-renens-stig-2024": [
-    "idre",
-    "6537cf027e9d732a60ef931e60b575fb90ff9c765c868bcf88bee01dd940da29"
-  ],
-  "salen-2024": [
-    "salen",
-    "ec989eea9258a8aede5da0281e3316cd54f8a3ff0db5de3e386097ff668affc6"
-  ],
-  "salen-2026-race-day-21": [
-    "salen",
-    "93818267f4f7cd2422a828c87e72a7c4cce0ea1951cd750da170a8e00ce6c394"
-  ],
-  "salen-2026-race-day-42": [
-    "salen",
-    "8c69242e23d4074cd40aa7b60dd02f9b0396a8f52e4b782a919add6889298e8f"
-  ]
-};
+// UKA PAIN uses the regional relief layer for all four routes.
+const mountainRoutes={};
 export async function loadV68Elevation(route){
   const entry=mountainRoutes[route.id];
   if(Array.isArray(entry)){
