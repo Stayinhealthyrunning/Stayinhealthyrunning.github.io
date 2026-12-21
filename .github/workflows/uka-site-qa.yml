@@ -48,3 +48,10 @@ jobs:
           print('Verified 24 editions, rows, named, intermediates',total,named,intermediates)
           assert (total,intermediates)==(2875,8173) and 0<named<=2407
           PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify the UKA analysis, profile, comparison and 3D bindings
+        run: |
+          for f in uka-pain-splits/*.js uka-pain-splits/terrain/*.js; do node --check "$f"; done
+          node .github/tests/uka-pain.mjs

@@ -1,0 +1,26 @@
+.mast,.raceHeading,.courseHead,#courseNote,#picker,main>details:not(.settings,.modelsPanel,.times),.bar:has(#count),#sourceNote{display:none!important}
+#analysis{padding:0 6px 12px;max-width:none}
+#analysis #layers canvas{height:clamp(245px,44vh,540px)}
+#analysis #rows>div{grid-template-columns:20px auto 1fr auto}
+#analysis #courseProfile{margin:5px 0}
+#analysis #courseProfile .graph{height:58px}
+#courseProfile .onTrace{width:18px;height:18px;line-height:18px;font-size:12px;position:absolute;transform:translateX(-50%);pointer-events:none}
+#analysis #time{margin-top:5px}
+#analysis nav{gap:7px;margin:6px 0}
+#analysis nav select,#analysis nav button{padding:7px 9px}
+#analysis #elevation-source{display:none}
+#analysis #models{display:grid}
+@media(max-width:520px){#analysis #rows{grid-template-columns:1fr}#analysis #rows>div{font-size:12px;gap:6px}#analysis #rows span:first-of-type{text-align:right}#analysis #rows span:last-child{min-width:66px}#analysis #layers canvas{height:32vh;min-height:240px}#analysis nav{font-size:14px}}
+.analysisMini{border-radius:10px;border:1px solid #426057;padding:10px;margin-block:12px}
+.analysisMini>div:first-child{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-weight:650}
+.analysisMini>div:last-child{overflow:auto}
+.analysisMini table{width:100%;text-align:right;font-size:14px;white-space:nowrap;border-collapse:collapse}
+.analysisMini td{padding:5px;border-bottom:1px solid #29473f}
+.analysisMini td:first-child{text-align:left;position:sticky;left:0;background:#0b1c19}
+.analysisMini button{padding:6px 9px;min-width:80px}
+.analysisMini thead td{font-weight:bold;padding-block:12px}
+.analysisMini button:hover{background:#305e50}
+#analysis #rows>div{grid-template-columns:20px minmax(0,1fr) max-content max-content;overflow-wrap:anywhere;line-height:1.25}
+#analysis #follow{max-width:min(220px,70vw)}
+#analysis #panel{min-width:0}
+#analysis #rows{min-width:0}

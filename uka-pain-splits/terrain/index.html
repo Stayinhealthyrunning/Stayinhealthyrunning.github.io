@@ -1,0 +1,121 @@
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="/uka-pain-splits/terrain/"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>UKA PAIN · Loppanalys</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1c19;color:#f5f8ee;font:16px system-ui;font-variant-numeric:tabular-nums}main{max-width:1280px;margin:auto;padding:16px}header,.bar,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:14px}a,small,summary{color:#bbcec6}h1{font-size:25px;letter-spacing:-1px;margin:0}button,select,input,textarea{font:inherit;accent-color:#c1fa72}button,select,textarea{background:#203a34;color:inherit;border:1px solid #426057;padding:10px;border-radius:8px;max-width:100%}button,summary,select{cursor:pointer}button:disabled{opacity:.5}#play{background:#c1fa72;color:#13271e;font-weight:750;min-width:108px}#stage{position:relative;background:radial-gradient(#253f34,#122622);border-radius:14px;overflow:hidden}canvas{width:100%;height:clamp(370px,60vh,740px);display:block}#panel{position:absolute;top:14px;left:14px;border-radius:10px;padding:12px;background:#081915ed;font-size:14px;box-shadow:0 3px 20px #0003}#clock{font-size:22px;font-weight:650}#mode{color:#c1fa72;font-size:13px}#rows>div{display:grid;grid-template-columns:20px auto 64px 65px;align-items:center;gap:6px;margin-top:8px}#rows span{text-align:right}b{color:#10231f;border-radius:50%;text-align:center;line-height:20px}#status{position:absolute;bottom:10px;left:12px;background:#0b1c19de;padding:6px 10px;border-radius:6px;font-size:13px}nav{margin:12px 0}#time{width:100%;margin:16px 0 0}label{font-size:14px;color:#c2d4cb}select{color:white}footer{margin-top:14px;font-size:14px}textarea{width:100%;min-height:110px}details{margin-top:14px}#route{max-width:100%}#error{color:#ffd697}
+@media(max-width:700px){main{padding:8px}canvas{height:55vh}#panel{top:6px;left:6px;font-size:12px;padding:7px}#rows>div{grid-template-columns:20px auto 48px 50px;gap:4px;margin-top:3px}#clock{font-size:17px}nav,.bar{gap:6px}button,select{padding:8px}#route{width:100%}header{gap:6px}#status{font-size:11px}}
+/* The leaderboard must not occlude the projected runners during a sweep. */
+@media(min-width:701px){
+ #stage{display:flex;flex-direction:column}
+ #panel{position:static;order:-1;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:24px;padding:10px 16px;border-radius:0}
+ #rows{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}
+ #rows>div{grid-template-columns:20px auto 1fr auto;margin:0}
+ #rows span:last-child{min-width:5.5em}
+}
+@media(min-width:701px) and (max-width:920px){
+ #panel{grid-template-columns:1fr auto;column-gap:8px;row-gap:6px}
+ #rows{grid-column:1/-1;grid-row:2}
+}
+@media(max-width:700px){
+ #stage{display:flex;flex-direction:column}
+ #panel{position:static;order:-1;display:grid;grid-template-columns:1fr auto;align-items:center;border-radius:0;padding:7px 8px}
+ #mode{font-size:12px}
+ #rows{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+ #rows>div{grid-template-columns:20px auto 1fr auto;font-size:clamp(10px,3vw,12px)}
+ canvas{height:clamp(260px,calc(55vh - 65px),520px)}
+}
+@media(max-width:359px){#rows{grid-template-columns:1fr}#mode{font-size:11px}}
+#layers{position:relative;isolation:isolate}
+#layers .ground{position:absolute;inset:0;height:100%;width:100%;z-index:-1;pointer-events:none}
+#zoomPad{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:grid;gap:4px}
+#zoomPad button{width:44px;height:44px;padding:0;background:#0b211eef;border:1px solid #6c867c;box-shadow:0 2px 6px #001a;font-size:23px}
+#zoomPad button:active,#northUp[aria-pressed=true]{color:#10231f;background:#c1fa72}
+canvas.steer{touch-action:none;cursor:grab}canvas.steer:active{cursor:grabbing}
+.settings{border:1px solid #38594e;border-radius:12px;background:#102822;margin:10px 0}
+.settings summary{font-weight:650;padding:12px 14px;color:#e5f4e8}
+.settings[open] summary{color:#c1fa72}
+.ranges,#models{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:10px 20px;padding:0 14px 10px}
+.ranges label{display:grid;grid-template-columns:1fr auto;align-items:center}
+.ranges output{font-weight:650;color:white}
+.ranges input{grid-column:1/-1;width:100%;margin:0;min-height:32px}
+.settings p{font-size:14px;line-height:1.45;color:#c2d4cb;margin:0;padding:0 14px 14px}
+.settings .bar{padding:0 14px 12px}
+.settings .bar label,#models label{display:flex;align-items:center;gap:7px;min-height:40px}
+.settings input[type=checkbox]{width:19px;height:19px;margin:0}
+#models i{width:12px;height:12px;border-radius:50%}
+#models select{margin-left:auto;font-size:16px}
+:focus-visible{outline:2px solid #c1fa72;outline-offset:2px}
+@media(max-width:700px){.ranges{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+#zoomPad{right:6px}.settings .bar{gap:8px 14px}#status{max-width:calc(100% - 24px)}}
+@media(max-width:370px){.ranges{grid-template-columns:1fr}}
+#stations:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:10px 12px;background:#102e2b;border-radius:12px;margin-top:8px;border-left:4px solid #ffd76c}
+#stations.water{border-color:#66e2ff}
+#stations.passed{border-color:#c1fa72;background:#19372a}
+#stationTitle{font-size:14px;display:block}
+#stationInfo{flex:1 1 260px;min-width:0}
+#stationDistance{font-size:13px;color:#c5dacf}
+#stationJump{font-size:14px;max-width:min(100%,300px);min-height:42px}
+#time{margin-top:8px}
+</style>
+<link rel="stylesheet" href="analysis.css">
+<main id="analysis" data-race="uka">
+<div class="mast"><a id="back" href="/uka-pain-splits/"><svg width="32" height="26" viewBox="0 0 32 26" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M2 23 14 3l12 20H10l8-13 3-5 10 18"/></svg>Loppanalys</a>
+<nav aria-label="Lopp" id="raceNav"></nav></div>
+<header class="raceHeading">
+<div><small>Bananalys</small><h1>UKA PAIN</h1></div>
+<div class="bar"><label>År<select id="edition"></select></label><label>Distans eller bana<select id="route"></select></label></div>
+</header>
+<section class="courseHead" aria-label="Vald bana">
+<h2>Kartduell</h2><span id="routeLength"></span><span id="elevationRange"></span>
+<a id="overviewLink" href="/uka-pain-splits/">Till resultaten</a>
+</section>
+<p id="courseNote"></p>
+
+<div id="stage"><div id="layers"><canvas aria-label="Bana och löparpositioner"></canvas><div id="zoomPad" role="group" aria-label="Kartzoom">
+<button type="button" id="zoomMore" aria-label="Zooma in">+</button>
+<button type="button" id="zoomLess" aria-label="Zooma ut">−</button>
+</div></div><div id="panel"><div id="mode">Simulerade tider</div><div id="clock">00:00:00</div><div id="rows"></div></div><div id="status">Laddar karta …</div></div>
+<div id="stations" hidden>
+<div id="stationInfo"><strong id="stationTitle"></strong><span id="stationDistance"></span></div>
+<select id="stationJump" aria-label="Gå till 120 meter före en kontroll"></select>
+</div>
+<div id="courseProfile" hidden></div>
+<input id="time" type="range" min="0" max="1" value="0" step="0.1" aria-label="Tävlingsklocka">
+<nav><button id="play" disabled>Start</button><button id="reset">Till start</button>
+<select id="speed" aria-label="Hastighet"><option value="1">1×</option><option value="10" selected>10×</option><option value="30">30×</option><option value="45">45×</option><option value="120">120×</option><option value="600">600×</option></select>
+<label>Följ <select id="follow"><option value="group">Gruppen</option></select></label><button id="view">Översikt</button>
+<label>Kamera <select id="camera"><option value="chase">Följvy</option><option value="flight">Helikopter</option><option value="map">Kartföljning</option></select></label>
+<label>Höjdskala <select id="steep"><option value="1">1×</option><option value="2.4" selected>2,4×</option><option value="3.5">3,5×</option></select></label></nav>
+<details class="settings" id="settings"><summary>Kartkontroller</summary>
+<div class="ranges">
+<label for="magnification">Zoom <output id="magnificationOut" for="magnification">100%</output><input type="range" min="50" max="300" step="1" value="100" id="magnification" aria-label="Kartzoom"></label>
+<label for="rotation">Rotation <output id="rotationOut" for="rotation">Auto</output><input type="range" min="-180" max="180" value="0" id="rotation" aria-label="Rotation"></label>
+<label for="inclination">Lutning <output id="inclinationOut" for="inclination">Auto</output><input type="range" min="0" max="70" value="54" id="inclination" aria-label="Kameralutning"></label>
+<label for="figureSize">Figurstorlek <output id="figureSizeOut" for="figureSize">40%</output><input type="range" min="0" max="100" step="5" value="40" id="figureSize" aria-label="Figurstorlek"></label>
+</div>
+<div class="bar"><button id="northUp" aria-pressed="false">Norr upp</button><button id="resetCamera">Återställ kamera</button>
+<label><input id="gestures" type="checkbox">Styr på kartan</label><label><input id="showNumbers" type="checkbox" checked>Visa nummer</label>
+<label><input id="showStations" type="checkbox" checked>Visa kontroller</label></div>
+<p id="stationNote">Gul klocka visar mellantid. Blå droppe visar vätskestation. Lägena är ungefärliga och följer banans kilometerangivelser. Välj en kontroll för att pausa 120 meter före den.</p>
+<p id="flatHelp" hidden>Kartföljning visas rakt uppifrån med norr uppåt. Välj Följvy eller Helikopter för att rotera och luta.</p>
+<p>Med ”Styr på kartan” kan du dra i sidled för att rotera, dra uppåt för att luta och nypa med två fingrar eller använda mushjulet för att zooma. Terrängen begränsar lutningen. Återställ kameran för automatisk följning.</p>
+</details>
+<details class="settings"><summary>Löparfigurer</summary>
+<div id="models"></div>
+<p>Figuren följer angiven klass. Om klass saknas visas en neutral figur tills du väljer själv. Ditt val gäller bara visningen.</p></details>
+<div class="bar"><label>Löpare <select id="count"><option>2</option><option>3</option><option selected>4</option></select></label><span id="distance"></span><button hidden id="recorded">Välj alla fyra chipptider</button></div>
+<p hidden id="sourceNote"></p>
+<details id="picker"><summary>Välj 2–4 löpare ur en resultatlista</summary>
+<p>Välj i den ordning du vill tilldela färger. Numret är radens nummer i listan. Lägen mellan kontrollerna uppskattas.</p>
+<button hidden id="chipList">Registrerade tider</button> <button id="example">Prova med 8 simulerade löpare</button>
+<details><summary>Läs anonym tidsfil från enheten</summary>
+<p>Tider och valfri klass, inga namn eller startnummer. Filen stannar på enheten. Första raden ska matcha vald bana, år och GPX.</p>
+<code style="overflow-wrap:anywhere;user-select:all" id="signature"></code>
+<p>Sedan en rad per löpare. Inled gärna med K; för kvinna eller M; för man. Exempel med en kontroll vid 5 km och en sluttid är K;5=00:28:00 02:10:00.</p>
+<input type="file" id="file" accept=".txt,.csv" style="max-width:100%"></details>
+<div role="alert" id="listError"></div>
+<div class="bar"><input id="filter" type="search" placeholder="Radnummer eller tid" aria-label="Sök resultat" style="padding:10px;border-radius:8px"><span id="total"></span></div>
+<div id="choices" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:5px;max-height:215px;overflow:auto"></div>
+<nav><span id="selected"></span><button disabled id="raceList">Använd valda</button></nav></details>
+<details><summary>Egna tider och mellantider</summary><p>Ange 2–4 anonyma resultat på samma bana, en rad per löpare. Börja med K; eller M; om du vet klassen. Skriv sluttiden som tim:min:sek. Lägg valfritt till kontroller före sluttiden som km=tim:min:sek med mellanslag mellan tiderna.</p>
+<textarea id="results" placeholder="5=00:28:15 10=01:01:00 02:12:30&#10;5=00:29:00 10=01:00:20 02:10:40" aria-label="Resultat"></textarea><button id="apply">Använd tider</button> <button id="demo">Simulera igen</button><div id="error" role="alert"></div></details>
+<footer>GPX · <span id="ortho">Ortofoto © Lantmäteriet</span> · Copernicus GLO-30 · ESA WorldCover · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · Vägbredder uppskattas där uppgift saknas · Illustrerad terräng och förstärkt höjd i bild · Kartföljning visar ungefärliga höjdkurvor. Helikopter växlar automatiskt när gruppen sprids.</footer>
+</main><script type="module" src="kartduell.js"></script></html>
