@@ -1,0 +1,57 @@
+name: UKA PAIN – result API and public site
+on:
+  push:
+    branches: [codex/uka-pain-live-20261221, main]
+    paths: ['uka-pain-splits/**', '.github/workflows/uka-site-qa.yml', 'races.js']
+  pull_request:
+    paths: ['uka-pain-splits/**', '.github/workflows/uka-site-qa.yml', 'races.js']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check delivery of the result editions without logging names
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, time, urllib.error
+          origin='https://www.loppanalys.se'
+          api='https://uka-pain-resultat.nearpivot2.chatgpt.site/v1/'
+          total=named=intermediates=0
+          for year in range(2026,2020,-1):
+            for family in [3,1,2,4]:
+              for attempt in range(3):
+                try:
+                  req=urllib.request.Request(api+str(year)+'-'+str(family)+'.json',headers={'Origin':origin,'Accept':'application/json'})
+                  with urllib.request.urlopen(req,timeout=12) as res:
+                    h=res.headers
+                    if not total: print('Status',res.status,h.get_content_type(),h.get_all('Access-Control-Allow-Origin'),h.get('Cache-Control'),h.get('X-Robots-Tag'),res.url.split('?')[0][:120])
+                    assert res.status==200 and h.get_content_type()=='application/json'
+                    assert h.get_all('Access-Control-Allow-Origin')==[origin]
+                    assert 'no-store' in h.get('Cache-Control','') and 'noindex' in h.get('X-Robots-Tag','')
+                    data=json.load(res)
+                  break
+                except (TimeoutError,urllib.error.URLError) as exc:
+                  print('Status',getattr(exc,'code',type(exc).__name__))
+                  if attempt==2: raise
+                  time.sleep(3)
+              assert set(data)=={'rows','names','clubs','stops'}
+              assert len(data['names'])==len(data['rows'])
+              assert all(not name or (row[1]!='DNS' and isinstance(name,str)) for row,name in zip(data['rows'],data['names']))
+              total+=len(data['rows'])
+              named+=sum(bool(n) for n in data['names'])
+              intermediates+=sum(bool(t) for row in data['rows'] for t in row[3:])
+          print('Verified 24 editions, rows, named, intermediates',total,named,intermediates)
+          assert (total,intermediates)==(2875,8173) and 0<named<=2407
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify the UKA analysis, profile, comparison and 3D bindings
+        run: |
+          for f in uka-pain-splits/*.js uka-pain-splits/terrain/*.js; do node --check "$f"; done
+          node .github/tests/uka-pain.mjs

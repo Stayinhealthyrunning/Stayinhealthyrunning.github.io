@@ -1,5 +1,19 @@
 export const races = [
   {
+    key: 'uka-pain',
+    name: 'UKA PAIN',
+    description: 'Följ löparna genom Älvdalens skogar i en kartduell i 3D. Jämför mellantider och planera ditt lopp med resultat från 2021–2026.',
+    url: '/uka-pain-splits/',
+    image: '/uka-pain-splits/skog.webp',
+    imageAlt: 'Två traillöpare på en stenig stig i skogen',
+    imagePosition: 'center center',
+    status: 'Tillgänglig',
+    available: true,
+    terrain: 'trail',
+    distances: ['28 km', '50–52 km', '100–102 km', '100 miles'],
+    years: [2021, 2022, 2023, 2024, 2025, 2026]
+  },
+  {
     key: 'satila-trail',
     name: 'Sätila Trail',
     description: 'Interaktiv analys av Sätila Trail Run med resultat, mellantider, banprofiler, kartor och historik.',
