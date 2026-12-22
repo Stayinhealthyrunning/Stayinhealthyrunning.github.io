@@ -75,7 +75,7 @@ async function start(){
   }
   let labels,identities,models,stops,standings,reviewFrame;
   const review=route.race==='uka'&&params.get('analys')==='1'&&window.frameElement?.ukaReview;
-  const integration=review?await import('../replay.js'):null;
+  const integration=review?await import('../replay.js?v=podium1'):null;
   const analysis=page?.attachAnalysis(route,length,colors,seconds=>{
     $('time').value=seconds;
     $('time').oninput();

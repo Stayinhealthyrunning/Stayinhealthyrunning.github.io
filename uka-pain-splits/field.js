@@ -130,10 +130,7 @@ export function replayRows(e,rows) {
   return rows.map(r=>({name:r.code,display:displayName(r),sex:r.sex,
     points:r.pass.flatMap((p,i)=>p==null?[]:[[e.x[i]/e.km,p]])}));
 }
-export function bestPair(e) {
-  // Prefer a real change of lead in a close race.
-  const sorted=e.fin.filter(r=>r.complete),mid=e.median;
-  const pairs=sorted.slice(1).map((b,i)=>[sorted[i],b]).filter(([a,b])=>b.t>a.t&&a.pass.some((p,i)=>p>b.pass[i]));
-  pairs.sort(([a,b],[c,d])=>Math.abs(a.t-mid)+4*(b.t-a.t)-Math.abs(c.t-mid)-4*(d.t-c.t));
-  return pairs[0]??e.fin.slice(0,2);
+// Finish time first. Break ties with the official class placement, then list order.
+export function podium(e,sex){
+  return e.fin.filter(r=>r.sex===sex).sort((a,b)=>a.t-b.t||a.rank-b.rank).slice(0,3);
 }

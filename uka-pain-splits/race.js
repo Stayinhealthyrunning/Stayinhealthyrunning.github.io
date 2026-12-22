@@ -1,11 +1,11 @@
 import {resultsFor} from './provider.js';
 import {lists,course} from './event.js';
 import {seconds,time,compare} from './metrics.js';
-import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,bestPair,strategy,byTime,searchKeys,displayName} from './field.js';
+import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=podium1';
 import {esc,table,hint,sub,bar} from './charts.js';
-import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,duelPanel} from './panels.js';
-import {overview,timeStatus,segmentLab,courseDetail,history as historyPanel} from './statistics.js';
-import {stretch,highlights,classes,clubPanel,clubResults,savedPanel} from './insights.js';
+import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,podiumButtons,duelPanel} from './panels.js?v=podium1';
+import {overview,timeStatus,segmentLab,courseDetail,history as historyPanel} from './statistics.js?v=podium1';
+import {stretch,highlights,classes,clubPanel,clubResults,savedPanel} from './insights.js?v=podium1';
 let from=0,to=1,sortBy='time',expanded=false,highlightMode=0;
 const $=id=>document.getElementById(id);
 const years=[...new Set(lists.map(m=>m.year))];
@@ -21,7 +21,6 @@ const yearOptions=years.map(v=>[v,v]);
 const sexOptions=[['','Alla klasser'],['K','Kvinnor'],['M','Män']];
 const notice=t=>{clearTimeout(timer);$('feedback').textContent=t;timer=setTimeout(()=>$('feedback').textContent='',3500)};
 const scroll=id=>$(id)?.scrollIntoView({block:'start'});
-const pair=(e)=>bestPair(e);
 const currentKeys=()=>chosen.map(r=>r.id);
 
 function writeState(push=false,anchor=location.hash){
@@ -46,7 +45,7 @@ function restore(){
   const m=requested();
   active=events[m?m.year+'-'+m.family:defaultKey];
   const allowed=r=>r?.family===active.family;
-  chosen=p.has('val')?[...new Set(p.get('val').split(',').map(k=>byId.get(k)).filter(r=>allowed(r)&&r.t))].slice(0,5):pair(active);
+  chosen=p.has('val')?[...new Set(p.get('val').split(',').map(k=>byId.get(k)).filter(r=>allowed(r)&&r.t))].slice(0,5):[];
   person=byId.get(p.get('profil'));if(!allowed(person))person=null;
   sex=['K','M'].includes(p.get('klass'))?p.get('klass'):'';
   resetScope();render();
@@ -64,7 +63,7 @@ function change(key,anchor='race-header'){
     url.searchParams.set('ar',meta.year);url.searchParams.set('distans',meta.key);
     url.hash=anchor;location.assign(url);return;
   }
-  active=events[key];chosen=pair(active);person=null;sex='';
+  active=events[key];chosen=[];person=null;sex='';
   resetScope();render();writeState(true,anchor);scroll(anchor);
 }
 function finder(){
@@ -89,7 +88,7 @@ function search(){
   $('hits').innerHTML=searchContent(results.slice(0,5),chosen,saved)+(results.length>5?btn('allHits','Visa alla träffar i resultatdatabasen','','link'):'');
   document.querySelectorAll('.star').forEach(b=>b.setAttribute('aria-label',(saved.includes(b.dataset.value)?'Ta bort sparad ':'Spara ')+displayName(byId.get(b.dataset.value))));
   $('quick').innerHTML=`<div class="pickSummary">${chosen.length?chosen.map(r=>`<div class="between"><b>${link(r)} · ${r.year}</b><span>${tm(r.t)}</span>${btn('pick','×',r.id,'remove')}</div>`).join(''):hint('Välj målgångar från resultatlistan.')}</div>
-    <div class="actions">${btn('example','Jämn duell','go')}${chosen.length>=2?btn('jump','Jämför','direct-comparison','solid'):''}${chosen.length>=2&&chosen.every(r=>r.key===chosen[0].key)?btn('duel','Kartduell i 3D','','solid'):''}${btn('clear','Rensa','','link')}</div>`;
+    <div class="actions">${chosen.length>=2?btn('jump','Jämför','direct-comparison','solid'):''}${chosen.length>=2&&chosen.every(r=>r.key===chosen[0].key)?btn('duel','Kartduell i 3D','','solid'):''}${chosen.length?btn('clear','Rensa','','link'):''}</div>${podiumButtons(active)}`;
   document.querySelectorAll('.remove').forEach(b=>b.setAttribute('aria-label', 'Ta bort '+displayName(byId.get(b.dataset.value))+' från jämförelsen' ));
 }
 function updatePicks(){
@@ -98,7 +97,7 @@ function updatePicks(){
   prof.innerHTML=person?profile(events[person.key],person,saved,chosen):'';
   $('direct-comparison').innerHTML=comparison(active,chosen,events);
   const camera=$('camera')?.value,duration=$('duration')?.value;
-  const mapEvent=chosen.length>=2&&chosen.every(r=>r.key===chosen[0].key)?events[chosen[0].key]:active;
+  const mapEvent=chosen.length>=1&&chosen.every(r=>r.key===chosen[0].key)?events[chosen[0].key]:active;
   $('map-duel').innerHTML=duelPanel(mapEvent,chosen);
   const own=saved.map(id=>byId.get(id)).filter(r=>r&&r.family===active.family);
   $('saved-races').hidden=!own.length;
@@ -192,7 +191,7 @@ function render(){
   $('goToSection').innerHTML=options([
     ['','Gå till analys …'],['runner-finder','Sök löpare'],['direct-comparison','Direktjämförelse'],['map-duel','Kartduell i 3D'],['personal-plan','Personlig loppplan'],
     ['field-overview','Statistik och placeringar'],['segments','Delsträckelabbet'],['interval','Egen delsträcka'],['standouts','Lopp som sticker ut'],
-    ['class-analysis','Klasser och fart'],...(e.clubs.length?[['club-analysis','Klubbjämförelse']]:[]),['course','Bana och höjdprofil'],
+    ['class-analysis','Klasser och fart'],...(e.clubs.length?[['club-analysis',e.clubs.length===1?'Klubbstatistik':'Klubbjämförelse']]:[]),['course','Bana och höjdprofil'],
     ['course-history','Historik'],['results-database','Resultatdatabas'],['methodology','Källor och metod']
   ],'');
   savedOnly=false;
@@ -282,7 +281,12 @@ function action(type,value,b){
   switch(type){
     case 'openEdition':return change(value);
     case 'jump':return scroll(value);
-    case 'example':chosen=pair(active);anchor=value==='go'?'direct-comparison':'';break;
+    case 'podium':{
+      const [key,category]=value.split(':');
+      const group=podium(events[key],category);
+      if(!group.length)return;
+      chosen=group;anchor='map-duel';break;
+    }
     case 'clear':chosen=[];break;
     case 'pick':
       if(chosen.includes(r))chosen=chosen.filter(x=>x!==r);
@@ -291,7 +295,6 @@ function action(type,value,b){
       break;
     case 'first':chosen=[r,...chosen.filter(x=>x!==r)];break;
     case 'swap':[chosen[0],chosen[1]]=[chosen[1],chosen[0]];break;
-    case 'comparePair':chosen=value.split(',').map(id=>byId.get(id));anchor='direct-comparison';break;
     case 'shareProfile':return copy(r);
     case 'profile':person=r;anchor='runner-analysis';break;
     case 'closeProfile':person=null;anchor='runner-finder';break;
@@ -302,11 +305,6 @@ function action(type,value,b){
     case 'regReset':clearRegister();return register();
     case 'page':registerPage+=+value;register();return scroll('results-database');
     case 'expandInterval':expanded=!expanded;paintRange();return scroll('interval');
-    case 'intervalPair':{
-      const [pair,cp]=value.split(':');
-      const list=pair.split(',').map(id=>byId.get(id));
-      return openMap(list,0,list[0].pass[+cp]);
-    }
     case 'pair':return openMap(chosen.slice(0,2));
     case 'duel':return openMap(chosen);
     case 'seek':{const [i,t]=value.split(':');return openMap(chosen.slice(0,2),+i,+t)}
@@ -327,7 +325,7 @@ function action(type,value,b){
   }
   updatePicks();writeState(!!anchor,anchor||location.hash);
   if(anchor)scroll(anchor);
-  if(type==='example'&&value==='map')openMap(chosen);
+  if(type==='podium')openMap(chosen);
   if(type==='pick'||type==='save'){
     const next=[...document.querySelectorAll('[data-action="'+type+'"]')].find(el=>el.dataset.value===value);
     next?.focus({preventScroll:true});

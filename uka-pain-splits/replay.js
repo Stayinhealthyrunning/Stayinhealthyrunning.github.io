@@ -17,7 +17,7 @@ export function attachReview(payload,length,end,stops,colors) {
   const {rows,index,at,duration,camera}=payload;
   const get=id=>document.getElementById(id);
   const css=document.createElement('link');
-  css.rel='stylesheet';css.href='../embedded.css';
+  css.rel='stylesheet';css.href='../embedded.css?v=podium1';
   css.onload=()=>window.dispatchEvent(new Event('resize'));document.head.append(css);
   get('settings').nextElementSibling.classList.add('modelsPanel');
   const nav=get('play').parentElement;
@@ -104,11 +104,50 @@ export function attachReview(payload,length,end,stops,colors) {
       music.textContent='Musik på';music.setAttribute('aria-pressed','true');pulse=setInterval(note,335);note();
     }catch{quit();music.textContent='Ljud saknas'}
   };
-  nav.append(music,vol);
+  // Keep the map and transport controls together. Secondary tools stay within reach.
+  const tools=document.createElement('div');tools.hidden=true;
+  tools.className='extraControls';
+  const extra=document.createElement('div');
+  tools.append(extra);
+  const short=document.createElement('button');
+  short.type='button';short.textContent='Fler reglage';short.setAttribute('aria-expanded','false');
+  tools.id='moreOptions';short.setAttribute('aria-controls',tools.id);
+  nav.after(tools);
+  extra.append(get('reset'),timeSelect,get('steep').closest('label'),music,vol);
+  nav.append(short);
+  short.onclick=()=>{
+    tools.hidden=!tools.hidden;
+    short.setAttribute('aria-expanded',String(!tools.hidden));
+    short.textContent=tools.hidden?'Fler reglage':'Färre reglage';
+    if(!tools.hidden)tools.scrollIntoView({block:'nearest'});
+    else stage.scrollIntoView({block:'start'});
+  };
+  const full=document.createElement('div');
+  full.className='raceViewport';
+  const stage=get('stage');
+  stage.before(full);
+  full.append(stage,get('stations'),get('courseProfile'),get('time'),nav);
+  const analysis=document.querySelector('.analysisMini');
+  if(analysis){
+    const sheet=document.createElement('details'),heading=document.createElement('summary');
+    heading.textContent='Mellantider och analys';
+    sheet.className='splitSheet';analysis.before(sheet);sheet.append(heading,analysis);
+  }
+  // On short screens keep the profile accessible just below the playback row.
+  const compact=matchMedia('(max-height:520px)');
+  const profile=get('courseProfile');
+  function placeProfile(){
+    if(compact.matches)tools.after(profile);
+    else get('time').before(profile);
+  }
+  compact.addEventListener('change',placeProfile);placeProfile();
+  const resize=new ResizeObserver(()=>window.dispatchEvent(new Event('resize')));
+  resize.observe(get('layers'));
+  window.addEventListener('pagehide',()=>resize.disconnect(),{once:true});
   window.addEventListener('pagehide',quit,{once:true});
   if(['chase','flight','map'].includes(camera))get('camera').value=camera;
   const follow=get('follow');
-  follow.value=String(index);
+  follow.value=rows.length>1&&!at?'group':String(index);
   if(at>0){get('time').value=String(at);get('time').oninput()}
   // Draw all participants on the same elevation trace, even when following one.
   let marks;
@@ -122,7 +161,7 @@ export function attachReview(payload,length,end,stops,colors) {
     });
     for(const {i,d} of racers){
       marks[i].style.left=(100*d/length)+'%';
-      marks[i].style.top=(2+17*(i%3))+'px';
+      marks[i].style.top=(2+Math.min(17,Math.max(9,(graph.clientHeight-20)/2))*(i%3))+'px';
     }
   }
   window.frameElement.dispatchEvent(new Event('ukaReady'));

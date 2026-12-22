@@ -1,6 +1,6 @@
-import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js';
+import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js?v=podium1';
 import {esc,table,hint,sub,badge,plot,splitsPlot,ticks,range,distribution,bar,routePlot,height} from './charts.js';
-import {btn,title,kpi,link,sexText,info} from './panels.js';
+import {btn,title,kpi,link,sexText,info} from './panels.js?v=podium1';
 const col=['#2261c0','#a32f87','#007552'];
 const sexSelect=(name,sex)=>`<select aria-label="Välj klass" id="${name}">${['','K','M'].map(s=>`<option value="${s}" ${sex===s?'selected':''}>${sexText(s)}</option>`).join('')}</select>`;
 const tickValues=(values,labels)=>values.map((v,i)=>[0,Math.floor(values.length/2),values.length-1].includes(i)?labels(i):null);
@@ -25,7 +25,7 @@ export function overview(e,sex) {
   const quantiles=sub('Percentiler och målgång',`<div class="thresholds">${quant.map(p=>btn('quant',`<span>P${p*100}</span><b>${tm(q(ts,p))}</b>`,Math.round(q(ts,p)))).join('')}</div>`+hint('P50 är medianen. Välj en tidsgräns för att se placeringen.'));
   const tight=fin.slice(1).map((r,i)=>[fin[i],r]).sort(([a,b],[c,d])=>b.t-a.t-(d.t-c.t))[0];
   const medianRunner=fin.reduce((a,b)=>Math.abs(a.t-f.median)<Math.abs(b.t-f.median)?a:b);
-  const differences=sub('Prestationer som sticker ut',`<p>${link(fin[0])} var först i mål på <b>${tm(ts[0])}</b>. ${link(medianRunner)} låg närmast medianen.</p><p>Tätaste målgången var mellan ${link(tight[0])} och ${link(tight[1])} med <b>${fmt(tight[1].t-tight[0].t)} sekunder</b> emellan.</p>${btn('comparePair','Jämför målgångarna',tight.map(r=>r.id).join(','))}`);
+  const differences=sub('Prestationer som sticker ut',`<p>${link(fin[0])} var först i mål på <b>${tm(ts[0])}</b>. ${link(medianRunner)} låg närmast medianen.</p><p>Tätaste målgången var mellan ${link(tight[0])} och ${link(tight[1])} med <b>${fmt(tight[1].t-tight[0].t)} sekunder</b> emellan.</p>`);
   return intro+
     `<div class="metrics">${kpi('Medeltid',tm(f.mean),pace(f.mean,e.km))}${kpi('Median',tm(f.median),pace(f.median,e.km))}${kpi('Mittenhälftens spridning',n>=10?tm(q(ts,.75)-q(ts,.25)):'–','P75 minus P25') }${kpi('Från första till sista',tm(ts.at(-1)-ts[0]),n+' målgångar')}</div>
     <div class="grid2">${sub('När gick fältet i mål?',distribution(ts)+hint('Välj en stapel för att se målgångarna i resultatdatabasen.'))}
@@ -74,7 +74,7 @@ export function courseDetail(e) {
     <div class="metrics thin">${kpi('GPX-längd',fmt(track.length/1000,2)+' km') }${kpi('Höjdintervall',Math.round(Math.min(...dm)/10)+'–'+Math.round(Math.max(...dm)/10)+' m') }${kpi('Beräknad stigning','≈ '+fmt(ups,0)+' m')}</div>
     ${height(track)}<output id="altitude" class="readout"></output>
     ${hint('Copernicus GLO-30, prov var 250:e meter. Mindre backar kan gå förlorade. Stigningen är en grov uppskattning.')}
-    <div class="line">${btn('example','Visa 3D med två löpare','map','solid')}<a href="#map-duel">Kartduell med egna val</a></div>
+    <div class="line"><a href="#map-duel">Kartduell med egna val</a></div>
     </div></div>`;
 }
 export function history(editions,e,sex) {

@@ -1,6 +1,6 @@
-import {field,fmt,tm,pace,rank,pct,q,mean,signed,resultText} from './field.js';
+import {field,fmt,tm,pace,rank,pct,q,mean,signed,resultText} from './field.js?v=podium1';
 import {plot,ticks,hint,sub,table,routePlot,esc,bar} from './charts.js';
-import {btn,title,link,sexText,kpi} from './panels.js';
+import {btn,title,link,sexText,kpi} from './panels.js?v=podium1';
 
 const select=(id,label,pairs,chosen)=>`<label>${label}<select id="${id}">${pairs.map(([v,t])=>`<option value="${v}" ${chosen===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
 const pm=n=>n==null?'–':(n>0?'+':'')+n;
@@ -35,13 +35,11 @@ export function stretch(e,sex,from=0,to=e.x.length-1,metric='time',detail=false)
   const {items,med,km}=between(e,sex,from,to,metric);
   const variety=items.length>=10?tm(q(items.map(p=>p.t),.75)-q(items.map(p=>p.t),.25)):'–';
   const sprint=items.slice(0,detail?items.length:5);
-  const pair=items.slice(0,2).map(p=>p.r.id).join(',');
   const map=`<div class="route focusRoute">${routePlot(e.track,false,[e.x[from]/e.km,e.x[to]/e.km])}<span>GPX 2025 · Ortofoto © Lantmäteriet</span></div>`;
   const controls=`<div class="controls">${select('intervalStart','Från',pick.slice(0,-1),from)}${select('intervalEnd','Till',pick.slice(from+1),to)}${select('intervalSort','Rangordna efter',filter,metric)}</div>`;
   const rows=sprint.map(({r,t,gain,place,delta,index})=>[link(r),place,btn('watch',tm(t),r.id+':'+r.pass[from],'link'),pace(t,km),signed(delta),fmt(index)+' %',pm(gain),tm(r.t)]);
   const body=table(['Löpare','Sträckplats','Deltid','Tempo','Mot median','Fartindex','Vunna platser','Sluttid'],rows);
-  const actions=(items.length>5?btn('expandInterval',detail?'Visa topp fem':'Visa alla '+items.length):'')+
-     (items.length>=2?btn('intervalPair','Följ de två första i 3D',pair+':'+from,'solid'):'');
+  const actions=(items.length>5?btn('expandInterval',detail?'Visa topp fem':'Visa alla '+items.length):'');
   return title('Välj en egen delsträcka','segments')+hint(sexText(sex)+' · '+e.label+' '+e.year+'. Välj två kontroller och se vilka som var snabbast mellan dem.')+
     `<div class="intervalGrid"><div>${controls}<div class="metrics">${kpi('Distans',fmt(km,2)+' km','Nominellt')}${kpi('I urvalet',items.length,'Två kända tider')}${kpi('Median',tm(med),'Deltid')}${kpi('Tidsspridning',variety,'P75 minus P25')}</div></div>${map}</div>`+
     hint('Rött visar vald del av referensspåret. Kontrollernas lägen är ungefärliga. Klicka på en deltid för att följa löparen från den första kontrollen.')+
@@ -118,6 +116,7 @@ export function classes(e){
 
 export function clubPanel(e){
   if(!e.clubs.length)return '';
+  if(e.clubs.length===1)return title('Klubbstatistik')+hint(e.label+' · '+e.year+'. En förening har minst fem målgångar.')+clubResults(e,e.clubs);
   return title('Klubbjämförelse')+hint(e.label+' · '+e.year+'. Grupper med minst fem målgångar. Alla klasser ingår. Föreningsnamnen följer deltagarnas egna uppgifter.')+
     `<div class="controls"><label class="grow">Sök förening<input id="clubQuery" type="search" placeholder="Klubbnamn"></label></div>
     <div class="line" id="clubs">${e.clubs.map(([name],i)=>`<label><input type="checkbox" value="${i}" ${i<4?'checked':''}> ${esc(name)}</label>`).join('')}</div>

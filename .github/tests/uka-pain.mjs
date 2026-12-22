@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync as file} from 'node:fs';
 import {lists,groups} from '../../uka-pain-splits/event.js';
-import {field,edition,replayRows,bestPair,match,strategy,q,rank,searchKeys} from '../../uka-pain-splits/field.js';
+import {field,edition,replayRows,podium,match,strategy,q,rank,searchKeys} from '../../uka-pain-splits/field.js';
 import {reviewSeries} from '../../uka-pain-splits/replay.js';
 import {comparison,profile,duelPanel,facts} from '../../uka-pain-splits/panels.js';
 import {overview,segmentLab,courseDetail,history} from '../../uka-pain-splits/statistics.js';
@@ -39,7 +39,21 @@ let total=0,finished=0,dns=0,dnf=0,checks=0,complete=0,measured=0;
 for(const e of all){
   const fieldAll=field(e);
   assert(e.fin.every(r=>replayRows(e,[r])[0].display===(r.name||'Namn saknas · '+r.code)));
-  const a=bestPair(e);
+  const a=e.fin.slice(0,2);
+  assert(!comparison(e,[],index).includes('data-action="example"'));
+  for(const category of ['K','M']){
+    const group=podium(e,category);
+    const expected=e.rows.filter(r=>r.status==='OK'&&r.sex===category).sort((a,b)=>a.t-b.t||a.rank-b.rank).slice(0,3);
+    assert.deepEqual(group.map(r=>r.id),expected.map(r=>r.id));
+    if(group.length)assert.equal(replayRows(e,group).length,group.length);
+    if(group.length<3)console.log('Coverage',e.key,category,group.length);
+  }
+  if(e.clubs.length){
+    console.log('Club groups',e.key,e.clubs.length);
+    assert(e.clubs.every(([label,,count])=>label.trim()&&count>=5));
+    assert.equal(clubPanel(e).includes('id="clubQuery"'),e.clubs.length>1);
+  }
+  else assert.equal(clubPanel(e),'');
   const src=db[e.key];
   assert.deepEqual(Object.keys(src).sort(),['clubs','names','rows','stops']);
   assert(!('sha' in src));
@@ -110,13 +124,13 @@ for(const e of all){
 assert.deepEqual([total,finished,dns,dnf],[2875,2095,466,314]);
 assert(all.flatMap(e=>e.rows).filter(r=>r.name).length<=2407);
 assert.deepEqual([checks,complete,measured],[8173,2039,24]);
-const demo=bestPair(index['2026-2']);
+const demo=index['2026-2'].fin.filter(r=>[61416,61417].includes(r.t)&&r.sex==='M');
 assert.deepEqual(demo.map(r=>r.t),[61416,61417]);
 assert(searchKeys(demo[0],'17:03:36'));
 const lead=match(...demo).pass.filter(t=>t!==null&&t!==0);
 assert.equal(lead.slice(1).filter((t,i)=>Math.sign(t)!==Math.sign(lead[i])).length,5);
 assert.equal(rank(100,[110,90,100,100]),2);
 assert.equal(strategy(index['2026-3'],60,1,'','median'),null);
-assert.deepEqual(bestPair(index['2026-2']).map(x=>x.code),['M036','M037']);
-assert.equal(match(...bestPair(index['2026-2'])).gap,-1);
+assert.deepEqual(demo.map(x=>x.code),['M036','M037']);
+assert.equal(match(...demo).gap,-1);
 console.log('Verified analyses, timing, GPX, search, replay and personal plans for all 24 editions.');
