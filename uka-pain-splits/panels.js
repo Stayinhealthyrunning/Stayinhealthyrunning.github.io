@@ -1,4 +1,4 @@
-import {displayName,tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js';
+import {podium,displayName,tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js';
 import {routePlot,esc,table,hint,sub,badge,plot,splitsPlot,ticks,range,distribution,bar} from './charts.js';
 
 export const btn=(action,text,value='',cls='')=>`<button type="button" class="${cls}" data-action="${action}" data-value="${esc(value)}">${text}</button>`;
@@ -91,18 +91,27 @@ export function comparison(e,selected,events) {
     body=head+(same?duel+`<div class="actions">${btn('pair','Spela jämförelsen i 3D','','solid')}${btn('swap','Byt ordning')}</div>`:hint('Olika upplagor visas sida vid sida. En gemensam banversion är inte verifierad. Därför räknas inga tidsluckor mellan åren.')+byEdition([a,b],events));
   }
   return title('Jämför två lopp','duel')+hint('De två första valen jämförs här. Övriga följer med på kartan när de tillhör samma upplaga.')+
-    `<div class="selections">${choices}</div><div class="line chooseBtns">${btn('example','Välj en jämn duell')}${btn('clear','Rensa val')}<a href="#runner-finder">Välj fler löpare</a></div>${body}
+    `<div class="selections">${choices}</div><div class="line chooseBtns">${selected.length?btn('clear','Rensa val'):''}<a href="#runner-finder">Välj löpare</a></div>${body}
     <details class="manual"><summary>Jämför två egna sluttider</summary><div class="line"><label>Tid A <input class="time" placeholder="6:45:00" id="ownA"></label><label>Tid B <input class="time" placeholder="7:00:00" id="ownB"></label>${btn('manual','Räkna ut')}${btn('manualMap','Spela egna tider i 3D')}</div><output id="ownDiff"></output></details>`;
 }
+export function podiumButtons(e){
+  const buttons=[['M','herrar'],['K','damer']].map(([sex,label])=>{
+    const rows=podium(e,sex);
+    if(!rows.length)return '';
+    return btn('podium',rows.length===3?'Topp 3 '+label:'Visa '+label+' ('+rows.length+')',e.key+':'+sex,'solid');
+  }).join('');
+  return '<div class="podium"><strong>Kartduell · '+e.label+' · '+e.year+'</strong><div class="actions">'+buttons+'</div></div>';
+}
 export function duelPanel(e,selected){
-  const valid=selected.length>=2&&selected.every(r=>r.key===e.key);
+  const valid=selected.length>=1&&selected.every(r=>r.key===e.key);
   return `<div class="raceMap"><div>${title('Kartduell i 3D','map')}
-    <p><b>${e.label} · ${e.year}</b> · Följ två till fem löpare i samma upplaga. ${e.measured?'Tiderna kommer från Race Result. Mellan registrerade passeringar uppskattas läget.':'Endast sluttider finns. Rörelsen visas med jämn fart.'}</p>
+    <p><b>${e.label} · ${e.year}</b> · Följ en till fem löpare i samma upplaga. ${e.measured?'Tiderna kommer från Race Result. Mellan registrerade passeringar uppskattas läget.':'Endast sluttider finns. Rörelsen visas med jämn fart.'}</p>
     <p class="note">Referensspår från 2025 · ${fmt(e.track.length/1000,2)} km enligt GPX. Kontrollerna placeras efter andel av loppet. Exakt tävlingssträckning är obekräftad.</p>
     <div class="legend">${selected.map((r,i)=>`<span>${badge(i)} ${personName(r)} · ${r.year}</span>`).join('')}</div>
     <div class="actions"><label>Kamera<select id="camera"><option value="flight">Helikopter</option><option value="chase">Följvy</option><option value="map">Kartföljning</option></select></label>
     <label>Uppspelning<select id="duration"><option value="0">45×</option>${[30,60,120,180].map(n=>`<option value="${n}">${n} sekunder</option>`).join('')}</select></label>
-    ${valid?btn('duel','Öppna kartduell','','gold'):btn('example','Välj två från '+e.year,'map','gold')}</div>
-    ${valid?'':hint('För kartduell måste alla val tillhöra '+e.label+' '+e.year+'.')}</div>
+    ${valid?btn('duel',selected.length===1?'Följ i 3D':'Öppna kartduell','','gold'):''}<a href="#runner-finder">Välj löpare själv</a></div>
+    ${podiumButtons(e)}
+    ${valid||!selected.length?'':hint('För kartduell måste alla val tillhöra '+e.label+' '+e.year+'.')}</div>
     <div class="routePoster">${routePlot(e.track,true)}<span>Älvdalen · Ortofoto © Lantmäteriet</span></div></div>`;
 }
