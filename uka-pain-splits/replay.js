@@ -105,22 +105,22 @@ export function attachReview(payload,length,end,stops,colors) {
     }catch{quit();music.textContent='Ljud saknas'}
   };
   // Keep the map and transport controls together. Secondary tools stay within reach.
-  const tools=document.createElement('details'),caption=document.createElement('summary');
-  caption.textContent='Fler reglage';
+  const tools=document.createElement('div');tools.hidden=true;
   tools.className='extraControls';
   const extra=document.createElement('div');
-  tools.append(caption,extra);
+  tools.append(extra);
   const short=document.createElement('button');
   short.type='button';short.textContent='Fler reglage';short.setAttribute('aria-expanded','false');
   tools.id='moreOptions';short.setAttribute('aria-controls',tools.id);
   nav.after(tools);
   extra.append(get('reset'),timeSelect,get('steep').closest('label'),music,vol);
   nav.append(short);
-  short.onclick=()=>{tools.open=!tools.open};
-  tools.ontoggle=()=>{
-    short.setAttribute('aria-expanded',String(tools.open));
-    short.textContent=tools.open?'Färre reglage':'Fler reglage';
-    if(tools.open)tools.scrollIntoView({block:'nearest'});
+  short.onclick=()=>{
+    tools.hidden=!tools.hidden;
+    short.setAttribute('aria-expanded',String(!tools.hidden));
+    short.textContent=tools.hidden?'Fler reglage':'Färre reglage';
+    if(!tools.hidden)tools.scrollIntoView({block:'nearest'});
+    else stage.scrollIntoView({block:'start'});
   };
   const full=document.createElement('div');
   full.className='raceViewport';
@@ -147,7 +147,7 @@ export function attachReview(payload,length,end,stops,colors) {
   window.addEventListener('pagehide',quit,{once:true});
   if(['chase','flight','map'].includes(camera))get('camera').value=camera;
   const follow=get('follow');
-  follow.value=String(index);
+  follow.value=rows.length>1&&!at?'group':String(index);
   if(at>0){get('time').value=String(at);get('time').oninput()}
   // Draw all participants on the same elevation trace, even when following one.
   let marks;

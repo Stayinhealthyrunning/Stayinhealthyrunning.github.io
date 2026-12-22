@@ -50,8 +50,10 @@
 #analysis #follow{max-width:160px}
 #analysis #status{font-size:11px;padding:3px 6px;pointer-events:none}
 #analysis details{margin:3px 6px;padding:6px 10px;font-size:14px}
-#analysis details.extraControls{padding:0;border:0;margin:0}
-.extraControls summary{display:none}
+#analysis .extraControls{background:#17372e}
+#analysis .raceViewport #stage{isolation:isolate}
+#analysis .raceViewport #layers{min-width:0}
+#analysis .raceViewport nav button{white-space:nowrap}
 #analysis .splitSheet{background:#17372e;border-radius:8px}
 #analysis .splitSheet summary{cursor:pointer;font-weight:650;font-size:13px;line-height:24px;color:#dcf7c4}
 #analysis .settings summary{padding:3px 4px}
