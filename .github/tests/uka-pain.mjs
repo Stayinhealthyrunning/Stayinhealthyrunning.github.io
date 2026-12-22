@@ -48,7 +48,11 @@ for(const e of all){
     if(group.length)assert.equal(replayRows(e,group).length,group.length);
     if(group.length<3)console.log('Coverage',e.key,category,group.length);
   }
-  if(e.clubs.length)console.log('Club groups',e.key,e.clubs.length);
+  if(e.clubs.length){
+    console.log('Club groups',e.key,e.clubs.length);
+    assert(e.clubs.every(([label,,count])=>label.trim()&&count>=5));
+    assert.equal(clubPanel(e).includes('id="clubQuery"'),e.clubs.length>1);
+  }
   else assert.equal(clubPanel(e),'');
   const src=db[e.key];
   assert.deepEqual(Object.keys(src).sort(),['clubs','names','rows','stops']);

@@ -1,6 +1,6 @@
-import {field,fmt,tm,pace,rank,pct,q,mean,signed,resultText} from './field.js';
+import {field,fmt,tm,pace,rank,pct,q,mean,signed,resultText} from './field.js?v=podium1';
 import {plot,ticks,hint,sub,table,routePlot,esc,bar} from './charts.js';
-import {btn,title,link,sexText,kpi} from './panels.js';
+import {btn,title,link,sexText,kpi} from './panels.js?v=podium1';
 
 const select=(id,label,pairs,chosen)=>`<label>${label}<select id="${id}">${pairs.map(([v,t])=>`<option value="${v}" ${chosen===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
 const pm=n=>n==null?'–':(n>0?'+':'')+n;
@@ -116,6 +116,7 @@ export function classes(e){
 
 export function clubPanel(e){
   if(!e.clubs.length)return '';
+  if(e.clubs.length===1)return title('Klubbstatistik')+hint(e.label+' · '+e.year+'. En förening har minst fem målgångar.')+clubResults(e,e.clubs);
   return title('Klubbjämförelse')+hint(e.label+' · '+e.year+'. Grupper med minst fem målgångar. Alla klasser ingår. Föreningsnamnen följer deltagarnas egna uppgifter.')+
     `<div class="controls"><label class="grow">Sök förening<input id="clubQuery" type="search" placeholder="Klubbnamn"></label></div>
     <div class="line" id="clubs">${e.clubs.map(([name],i)=>`<label><input type="checkbox" value="${i}" ${i<4?'checked':''}> ${esc(name)}</label>`).join('')}</div>

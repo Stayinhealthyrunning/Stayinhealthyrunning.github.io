@@ -24,3 +24,64 @@
 #analysis #follow{max-width:min(220px,70vw)}
 #analysis #panel{min-width:0}
 #analysis #rows{min-width:0}
+
+#analysis{padding:0 0 8px}
+.raceViewport{height:calc(100dvh - 40px);min-height:400px;display:flex;flex-direction:column}
+.raceViewport>*{flex:none}
+#analysis #stage{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;border-radius:0}
+#analysis #layers{flex:1 1 auto;min-height:0}
+#analysis #layers canvas{height:100%;max-height:none}
+#analysis #panel{flex:none;gap:1px 14px;padding:5px 12px;max-height:22vh;overflow:auto}
+#analysis #mode{font-size:11px}
+#analysis #clock{font-size:17px}
+#analysis #rows{gap:3px 18px;font-size:13px}
+#analysis #rows>div{margin:0}
+#analysis #stations:not([hidden]){margin:0;padding:2px 8px;gap:6px;flex-wrap:nowrap;border-radius:0}
+#stationTitle,#stationDistance{display:inline;font-size:12px}
+#stationDistance{margin-left:6px}
+#stationJump{font-size:13px;min-height:32px;padding:3px 6px;max-width:45%}
+#analysis #courseProfile{margin:0 10px}
+#analysis #courseProfile small{display:none}
+#analysis #courseProfile .graph{height:54px;margin:2px 0}
+#analysis #time{margin:3px 10px;width:calc(100% - 20px);height:18px}
+#analysis .raceViewport nav,.extraControls>div{display:flex;align-items:center;gap:5px 8px;font-size:13px;flex-wrap:wrap;margin:0;padding:3px 8px}
+#analysis .raceViewport nav{justify-content:center}
+#analysis .raceViewport nav :is(button,select),.extraControls :is(button,select){padding:5px 8px;min-height:34px;font-size:13px}
+#analysis #follow{max-width:160px}
+#analysis #status{font-size:11px;padding:3px 6px;pointer-events:none}
+#analysis details{margin:3px 6px;padding:6px 10px;font-size:14px}
+#analysis details.extraControls{padding:0;border:0;margin:0}
+.extraControls summary{display:none}
+#analysis .splitSheet{background:#17372e;border-radius:8px}
+#analysis .splitSheet summary{cursor:pointer;font-weight:650;font-size:13px;line-height:24px;color:#dcf7c4}
+#analysis .settings summary{padding:3px 4px}
+#analysis .raceViewport #view{white-space:nowrap}
+#analysis .analysisMini{margin:6px 0;padding:5px}
+#analysis .analysisMini td{padding:2px 4px;font-size:13px}
+#analysis .analysisMini button{min-width:66px;padding:4px}
+@media(min-width:1120px){
+ #analysis #rows{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ #analysis #panel{padding:3px 7px;grid-template-columns:1fr auto}
+ #analysis #rows{grid-column:1/-1;grid-template-columns:1fr;gap:1px}
+ #analysis #rows>div{font-size:12px;gap:4px}
+ #analysis #rows b{width:17px;height:17px;font-size:11px}
+ #analysis #stationInfo{flex:1 1 50%;line-height:1.05}
+ #stationTitle,#stationDistance{display:block;font-size:11px;margin:0}
+ #analysis #follow{max-width:100px}
+ #analysis .raceViewport nav{gap:4px;padding:3px}
+ #analysis .raceViewport nav :is(button,select){padding:4px 6px;font-size:12px}
+ #analysis .raceViewport nav label{font-size:0}
+ #analysis #courseProfile>div:not(.graph){display:none}
+ #analysis #courseProfile .graph{height:40px}
+ #courseProfile .onTrace{scale:.75;transform-origin:top left;margin-top:-2px}
+}
+@media(max-height:520px){
+ .raceViewport{height:100dvh;min-height:260px}
+ #analysis #panel{max-height:18vh}
+ #analysis #rows{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #analysis #time{margin-block:0}
+ #analysis .raceViewport nav{flex-wrap:nowrap;justify-content:start;overflow:auto}
+ #analysis .raceViewport nav>*{flex:none}
+}

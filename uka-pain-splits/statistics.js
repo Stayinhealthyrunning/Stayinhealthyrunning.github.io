@@ -1,6 +1,6 @@
-import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js';
+import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js?v=podium1';
 import {esc,table,hint,sub,badge,plot,splitsPlot,ticks,range,distribution,bar,routePlot,height} from './charts.js';
-import {btn,title,kpi,link,sexText,info} from './panels.js';
+import {btn,title,kpi,link,sexText,info} from './panels.js?v=podium1';
 const col=['#2261c0','#a32f87','#007552'];
 const sexSelect=(name,sex)=>`<select aria-label="Välj klass" id="${name}">${['','K','M'].map(s=>`<option value="${s}" ${sex===s?'selected':''}>${sexText(s)}</option>`).join('')}</select>`;
 const tickValues=(values,labels)=>values.map((v,i)=>[0,Math.floor(values.length/2),values.length-1].includes(i)?labels(i):null);

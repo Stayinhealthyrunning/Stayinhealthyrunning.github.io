@@ -1,4 +1,4 @@
-import {podium,displayName,tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js';
+import {podium,displayName,tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js?v=podium1';
 import {routePlot,esc,table,hint,sub,badge,plot,splitsPlot,ticks,range,distribution,bar} from './charts.js';
 
 export const btn=(action,text,value='',cls='')=>`<button type="button" class="${cls}" data-action="${action}" data-value="${esc(value)}">${text}</button>`;

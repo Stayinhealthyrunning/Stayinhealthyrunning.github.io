@@ -1,11 +1,11 @@
 import {resultsFor} from './provider.js';
 import {lists,course} from './event.js';
 import {seconds,time,compare} from './metrics.js';
-import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js';
+import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=podium1';
 import {esc,table,hint,sub,bar} from './charts.js';
-import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,podiumButtons,duelPanel} from './panels.js';
-import {overview,timeStatus,segmentLab,courseDetail,history as historyPanel} from './statistics.js';
-import {stretch,highlights,classes,clubPanel,clubResults,savedPanel} from './insights.js';
+import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,podiumButtons,duelPanel} from './panels.js?v=podium1';
+import {overview,timeStatus,segmentLab,courseDetail,history as historyPanel} from './statistics.js?v=podium1';
+import {stretch,highlights,classes,clubPanel,clubResults,savedPanel} from './insights.js?v=podium1';
 let from=0,to=1,sortBy='time',expanded=false,highlightMode=0;
 const $=id=>document.getElementById(id);
 const years=[...new Set(lists.map(m=>m.year))];
@@ -191,7 +191,7 @@ function render(){
   $('goToSection').innerHTML=options([
     ['','Gå till analys …'],['runner-finder','Sök löpare'],['direct-comparison','Direktjämförelse'],['map-duel','Kartduell i 3D'],['personal-plan','Personlig loppplan'],
     ['field-overview','Statistik och placeringar'],['segments','Delsträckelabbet'],['interval','Egen delsträcka'],['standouts','Lopp som sticker ut'],
-    ['class-analysis','Klasser och fart'],...(e.clubs.length?[['club-analysis','Klubbjämförelse']]:[]),['course','Bana och höjdprofil'],
+    ['class-analysis','Klasser och fart'],...(e.clubs.length?[['club-analysis',e.clubs.length===1?'Klubbstatistik':'Klubbjämförelse']]:[]),['course','Bana och höjdprofil'],
     ['course-history','Historik'],['results-database','Resultatdatabas'],['methodology','Källor och metod']
   ],'');
   savedOnly=false;
