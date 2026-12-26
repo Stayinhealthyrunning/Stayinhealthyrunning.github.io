@@ -1,3 +1,4 @@
+// Visa Åre och Idre först när respektive lopp har analyserbara resultat från 2026.
 export const races = [
 {
   "key": "salen",
@@ -22,6 +23,7 @@ export const races = [
 },
 {
   "key": "are",
+  "hidden": true,
   "name": "Fjällmaraton Årefjällen",
   "description": "Analysera resultat från 2018–2020. Utforska fem referensbanor i 3D från 2022, 2023 och 2026.",
   "distances": [
@@ -44,6 +46,7 @@ export const races = [
 },
 {
   "key": "idre",
+  "hidden": true,
   "name": "Idre Fjällmaraton",
   "description": "Bananalys av Renens stig. Spela upp egna tider i 3D och jämför höjd och skog längs två banversioner. Personresultat saknas ännu.",
   "distances": [
@@ -159,4 +162,4 @@ export const races = [
     distances: [],
     years: []
   }
-];
+].filter(race => !race.hidden);
