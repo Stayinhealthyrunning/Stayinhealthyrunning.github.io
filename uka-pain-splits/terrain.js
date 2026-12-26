@@ -12,7 +12,7 @@ export function openTrack(edition,results,{index=0,at=0,duration=0,camera='fligh
   const stage=dialog.querySelector('.mapStage'),note=stage.firstElementChild,frame=document.createElement('iframe');
   frame.title='UKA PAIN · 3D och synkroniserad höjdprofil';
   frame.hidden=true;
-  const params=new URLSearchParams({spar:edition.track.id,ar:'2025',kamera:'helikopter',hastighet:'45',analys:'1',v:'skog1'});
+  const params=new URLSearchParams({spar:edition.track.id,ar:'2025',kamera:'helikopter',hastighet:'30',analys:'1',v:'tempo30'});
   const src='/uka-pain-splits/terrain/?'+params;
   const group=field(edition);
   const runners=manual?manual.map((t,i)=>({name:'AB'[i],points:[[0,0],[1,t]]})):replayRows(edition,results);

@@ -109,7 +109,7 @@ export function duelPanel(e,selected){
     <p class="note">Referensspår från 2025 · ${fmt(e.track.length/1000,2)} km enligt GPX. Kontrollerna placeras efter andel av loppet. Exakt tävlingssträckning är obekräftad.</p>
     <div class="legend">${selected.map((r,i)=>`<span>${badge(i)} ${personName(r)} · ${r.year}</span>`).join('')}</div>
     <div class="actions"><label>Kamera<select id="camera"><option value="flight">Helikopter</option><option value="chase">Följvy</option><option value="map">Kartföljning</option></select></label>
-    <label>Uppspelning<select id="duration"><option value="0">45×</option>${[30,60,120,180].map(n=>`<option value="${n}">${n} sekunder</option>`).join('')}</select></label>
+    <label>Uppspelning<select id="duration"><option value="0">30×</option>${[30,60,120,180].map(n=>`<option value="${n}">${n} sekunder</option>`).join('')}</select></label>
     ${valid?btn('duel',selected.length===1?'Följ i 3D':'Öppna kartduell','','gold'):''}<a href="#runner-finder">Välj löpare själv</a></div>
     ${podiumButtons(e)}
     ${valid||!selected.length?'':hint('För kartduell måste alla val tillhöra '+e.label+' '+e.year+'.')}</div>

@@ -1,9 +1,9 @@
 import {resultsFor} from './provider.js';
-import {lists,course} from './event.js?v=skog1';
+import {lists,course} from './event.js?v=tempo30';
 import {seconds,time,compare} from './metrics.js';
 import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=podium1';
 import {esc,table,hint,sub,bar} from './charts.js';
-import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,podiumButtons,duelPanel} from './panels.js?v=podium1';
+import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,podiumButtons,duelPanel} from './panels.js?v=tempo30';
 import {overview,timeStatus,segmentLab,courseDetail,history as historyPanel} from './statistics.js?v=podium1';
 import {stretch,highlights,classes,clubPanel,clubResults,savedPanel} from './insights.js?v=podium1';
 let from=0,to=1,sortBy='time',expanded=false,highlightMode=0;
