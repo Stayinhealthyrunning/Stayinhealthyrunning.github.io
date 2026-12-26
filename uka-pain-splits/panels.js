@@ -1,5 +1,5 @@
-import {podium,displayName,tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js?v=podium1';
-import {routePlot,esc,table,hint,sub,badge,plot,splitsPlot,ticks,range,distribution,bar} from './charts.js';
+import {podium,displayName,tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js?v=review26';
+import {routePlot,esc,table,hint,sub,badge,plot,splitsPlot,ticks,range,distribution,bar} from './charts.js?v=review26';
 
 export const btn=(action,text,value='',cls='')=>`<button type="button" class="${cls}" data-action="${action}" data-value="${esc(value)}">${text}</button>`;
 export const info=(id,label)=>`<button class="info" data-help="${id}" aria-label="Om ${esc(label)}"><span>i</span></button>`;
@@ -43,7 +43,7 @@ export function profile(e,r,saved,selected) {
     <div class="line">${btn('shareProfile','Dela resultat',r.id)}${btn('save',saved.includes(r.id)?'★ Sparad':'☆ Spara',r.id)}${r.t?btn('pick',selected.includes(r)?'Ta bort ur jämförelsen':'Välj för jämförelse',r.id)+btn('watch','Följ i 3D',r.id+':0','solid'):''}${btn('closeProfile','Stäng')}</div></div>
     <div class="metrics">${kpi(tag,tm(r.t),pace(r.t,e.km))}${kpi('Totalt',r.t?r.total+' / '+f.fin.length:'–','Beräknad placering')}${kpi('Klass',r.t?r.rank+' / '+group.fin.length:'–','Officiell placering')}${kpi('Andel i mål',r.t?fmt(r.percent)+' %':'–','Vid samma tid eller tidigare')}</div>
     <p class="insight">${notes}</p><p class="hint">Resultatkod ${r.code} · <a href="mailto:stefan.stebe3@gmail.com?subject=${encodeURIComponent('UKA PAIN – dölj eller rätta resultat '+r.year+' '+r.label+' '+r.code)}">Begär att få resultatet dolt eller rättat</a> · <a href="https://www.loppanalys.se/integritet/">Dina rättigheter</a></p>${graph}${r.t&&!r.complete?hint('Minst en kontrolltid saknas. I uppspelningen fördelas tiden jämnt mellan de registrerade punkterna.'):''}
-    ${e.measured&&r.last>0?table(['Kontroll','Passering','Plats','Deltid','Tempo','Mot median','Fartindex'],legRows)+hint('Välj en passering för att gå till den i 3D. Fartindex 100 % motsvarar löparens egen snittfart.'):''}`;
+    ${e.measured&&r.last>0?table(['Kontroll','Passering','Plats','Deltid','Tempo','Mot median','Fartindex'],legRows)+hint((r.t?'Välj en passering för att gå till den i 3D. Fartindex 100 % motsvarar löparens egen snittfart.':'Placering gäller samtliga registrerade passeringar. Fartindex kräver målgång.')):''}`;
 }
 function comparePlots(e,a,b){
   const f=field(e),duo=[a,b],colors=['#ba4329','#186a9e'];
@@ -112,6 +112,6 @@ export function duelPanel(e,selected){
     <label>Uppspelning<select id="duration"><option value="0">30×</option>${[30,60,120,180].map(n=>`<option value="${n}">${n} sekunder</option>`).join('')}</select></label>
     ${valid?btn('duel',selected.length===1?'Följ i 3D':'Öppna kartduell','','gold'):''}<a href="#runner-finder">Välj löpare själv</a></div>
     ${podiumButtons(e)}
-    ${valid||!selected.length?'':hint('För kartduell måste alla val tillhöra '+e.label+' '+e.year+'.')}</div>
+    ${valid||!selected.length?'':hint('Kartduell kräver samma år och distans för alla val. Resultat från olika år kan jämföras i tabellen.')}</div>
     <div class="routePoster">${routePlot(e.track,true)}<span>Älvdalen · Ortofoto © Lantmäteriet</span></div></div>`;
 }

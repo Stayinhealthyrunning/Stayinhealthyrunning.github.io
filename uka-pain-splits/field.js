@@ -92,6 +92,11 @@ function tabulate(e,sex) {
       median:q(values),iqr:q(values,.75)-q(values,.25),relative:q(participants.map(retention)),
       name:(i?from.name.split(' ·')[0]:'Start')+' – '+to.name.split(' ·')[0]};
   });
+  const names=legs.map(l=>l.name);
+  for(const leg of legs){
+    if(names.indexOf(leg.name)!==names.lastIndexOf(leg.name))
+      leg.name+=' ('+fmt(leg.from.km)+'–'+fmt(leg.to.km)+' km)';
+  }
   return {rows,fin,times,complete,start,dnf:start-fin.length,dns:rows.length-start,
     median:q(times),mean:mean(times),stations,legs};
 }

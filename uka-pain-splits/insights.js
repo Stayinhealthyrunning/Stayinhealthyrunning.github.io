@@ -1,6 +1,6 @@
-import {field,fmt,tm,pace,rank,pct,q,mean,signed,resultText} from './field.js?v=podium1';
-import {plot,ticks,hint,sub,table,routePlot,esc,bar} from './charts.js';
-import {btn,title,link,sexText,kpi} from './panels.js?v=podium1';
+import {field,fmt,tm,pace,rank,pct,q,mean,signed,resultText} from './field.js?v=review26';
+import {plot,ticks,hint,sub,table,routePlot,esc,bar} from './charts.js?v=review26';
+import {btn,title,link,sexText,kpi} from './panels.js?v=review26';
 
 const select=(id,label,pairs,chosen)=>`<label>${label}<select id="${id}">${pairs.map(([v,t])=>`<option value="${v}" ${chosen===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
 const pm=n=>n==null?'–':(n>0?'+':'')+n;
@@ -41,7 +41,7 @@ export function stretch(e,sex,from=0,to=e.x.length-1,metric='time',detail=false)
   const body=table(['Löpare','Sträckplats','Deltid','Tempo','Mot median','Fartindex','Vunna platser','Sluttid'],rows);
   const actions=(items.length>5?btn('expandInterval',detail?'Visa topp fem':'Visa alla '+items.length):'');
   return title('Välj en egen delsträcka','segments')+hint(sexText(sex)+' · '+e.label+' '+e.year+'. Välj två kontroller och se vilka som var snabbast mellan dem.')+
-    `<div class="intervalGrid"><div>${controls}<div class="metrics">${kpi('Distans',fmt(km,2)+' km','Nominellt')}${kpi('I urvalet',items.length,'Två kända tider')}${kpi('Median',tm(med),'Deltid')}${kpi('Tidsspridning',variety,'P75 minus P25')}</div></div>${map}</div>`+
+    `<div class="intervalGrid"><div>${controls}<div class="metrics">${kpi('Distans',fmt(km,2)+' km','Nominellt')}${kpi('I urvalet',items.length,'Fullföljande med båda tiderna')}${kpi('Median',tm(med),'Deltid')}${kpi('Tidsspridning',variety,'P75 minus P25')}</div></div>${map}</div>`+
     hint('Rött visar vald del av referensspåret. Kontrollernas lägen är ungefärliga. Klicka på en deltid för att följa löparen från den första kontrollen.')+
     (items.length?body+`<div class="actions">${actions}</div>`:hint('Inga målgångar har båda dessa tider i urvalet.'))+
     hint('Placeringarna räknas vid båda kontrollerna bland samma fullföljande. Vid start finns ingen inbördes placering. Fartindex 100 % motsvarar löparens egen snittfart.');
@@ -57,7 +57,7 @@ export function exceptional(f,mode) {
     const gain=rank(r.pass[1],first)-rank(r.t,last);
     let i=r.seg.length-1;
     if(mode===0)return {r,i,value:100*(1-paces[i]/(r.t/f.legs.at(-1).to.km))};
-    if(mode===1)return {r,i,value:gain};
+    if(mode===1)return gain>0?{r,i,value:gain}:null;
     if(mode===2)return {r,i,value:spread};
     if(mode===3){
       const perf=f.legs.map(l=>performance(r,l));
@@ -84,11 +84,11 @@ export function highlights(e,sex,mode=0){
   const sort=select('highlightMode','Visa',dimensions.map((t,i)=>[i,t]),mode);
   return `<div class="sectionTop"><h2>Lopp som sticker ut</h2><div class="controls">${sort}</div></div>`+
     hint(sexText(sex)+' · '+f.complete.length+' fullständiga tidsserier. '+explanation)+
-    (rows.length?table(['Löpare','Sträcka',['Tempo mot eget snitt','Vunna platser','Tempospridning','Tid mot median','Tempo'][mode],'Sluttid','Uppspelning'],rows):hint('För få jämförbara tider i urvalet.'))+
+    (rows.length?table(['Löpare','Sträcka',['Tempo mot eget snitt','Vunna platser','Tempospridning','Tid mot median','Tempo'][mode],'Sluttid','Uppspelning'],rows):hint(mode===1?'Inga registrerade avancemang i urvalet.':'För få jämförbara tider i urvalet.'))+
     `<div class="grid2">${['K','M'].map(s=>{
       const leg=field(e,s).legs.at(-1);
       const rows=leg.participants.slice(0,5).map(r=>[link(r),btn('watch',tm(r.seg.at(-1)),r.id+':'+r.pass.at(-2),'link'),pace(r.seg.at(-1),leg.km),tm(r.t)]);
-      return sub('Målspurten · '+sexText(s).toLowerCase(),hint(leg.name+' · '+fmt(leg.km)+' km')+(rows.length?table(['Löpare','Deltid','Tempo','Sluttid'],rows):hint('Ingen komplett avslutning i klassen.')));
+      return sub('Snabbast på sista delsträckan · '+sexText(s).toLowerCase(),hint(leg.name+' · '+fmt(leg.km)+' km')+(rows.length?table(['Löpare','Deltid','Tempo','Sluttid'],rows):hint('Ingen komplett avslutning i klassen.')));
     }).join('')}</div>`;
 }
 

@@ -213,3 +213,24 @@ input[type=range]{width:100%;border:0;accent-color:var(--green);padding:0;cursor
  #map-duel .mapHeading strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #map-duel .mapHeading{padding:3px 8px}
 }
+
+/* Keep axis labels legible and confine wide content to its own panel. */
+@media(max-width:680px){
+  .plotArea{overflow-x:auto;max-width:100%}
+  .box .plot{min-width:380px}
+  .hist{gap:2px}
+  .hist b{font-size:.72rem;font-variant-numeric:tabular-nums}
+  .pick{min-width:0;max-width:100%;grid-template-columns:auto minmax(0,1fr) auto}
+  .pick .promote{grid-row:2;grid-column:2 / -1;max-width:none}
+  .pick .remove{grid-row:1;grid-column:3}
+  .pick .link{overflow-wrap:anywhere;white-space:normal;max-width:100%}
+  .box .line label{display:grid;gap:4px}
+  .tableWrap :is(td,th):first-child,.tableWrap td:first-child .link{
+    max-width:38vw;white-space:normal;overflow-wrap:anywhere;text-align:left
+  }
+  #regTable th:first-child,#segments th:first-child,.chartBox th:first-child{position:sticky;left:0;background:#f1f7f4;z-index:2}
+  #segmentIndex,.box .line label{min-width:0;max-width:100%}
+}
+@media(max-width:380px){
+  .box .thresholds{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

@@ -1,6 +1,6 @@
-import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js?v=podium1';
-import {esc,table,hint,sub,badge,plot,splitsPlot,ticks,range,distribution,bar,routePlot,height} from './charts.js';
-import {btn,title,kpi,link,sexText,info} from './panels.js?v=podium1';
+import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js?v=review26';
+import {esc,table,hint,sub,badge,plot,splitsPlot,ticks,range,distribution,bar,routePlot,height} from './charts.js?v=review26';
+import {btn,title,kpi,link,sexText,info} from './panels.js?v=review26';
 const col=['#2261c0','#a32f87','#007552'];
 const sexSelect=(name,sex)=>`<select aria-label="Välj klass" id="${name}">${['','K','M'].map(s=>`<option value="${s}" ${sex===s?'selected':''}>${sexText(s)}</option>`).join('')}</select>`;
 const tickValues=(values,labels)=>values.map((v,i)=>[0,Math.floor(values.length/2),values.length-1].includes(i)?labels(i):null);
@@ -8,7 +8,7 @@ export function overview(e,sex) {
   const f=field(e,sex),{times:ts,fin}=f;
   const n=ts.length;
   const intro=`<div class="sectionTop"><h2>Vad hände i loppet?</h2><div class="line">${sexSelect('sex',sex)}${info('distribution','sluttider')}</div></div>`+
-    hint(`${e.label} · ${e.year} · ${n} i mål. Klassvalet gäller statistiken, delsträckorna och historiken. Faktakorten visar alltid hela loppet.`);
+    hint(`${e.label} · ${e.year} · ${n} i mål. Klassvalet gäller statistiken, delsträckorna och historiken. Faktakorten visar hela loppet. Pallplatser och klassjämförelser visar båda klasserna.`);
   const status=sub('Start och målgång',bar('Fullföljde',n,f.rows.length,n)+bar('Bröt loppet',f.dnf,f.rows.length,f.dnf,'amber')+bar('Ej start',f.dns,f.rows.length,f.dns,'grey')+hint(pct(n,f.start)+' av de startande nådde mål.'));
   const groups=['K','M'].map(s=>field(e,s));
   const classRows=groups.map((g,i)=>[sexText(['K','M'][i]),g.start,g.fin.length,g.dnf,pct(g.fin.length,g.start),g.fin.length>=5?tm(g.median):'–',g.fin.length>=5?tm(g.mean):'–']);
@@ -19,8 +19,8 @@ export function overview(e,sex) {
   const quant=[.1,.25,.5,.75,.9].filter(p=>n>=(p===.5?5:p===.25||p===.75?10:20));
 
   const progression=Array.from({length:101},(_,i)=>ts.filter(t=>t<=ts[0]+(ts.at(-1)-ts[0])*i/100).length*100/n);
-  const rankLab=sub('Tid mot placering',plot([{values:ts}],tickValues(ts,i=>'#'+(i+1)),tm,'Sluttid efter beräknad placering')+
-    range('place',1,n,Math.ceil(n/2),'Välj position i den sorterade resultatlistan')+'<output class="readout" id="placeText"></output>');
+  const rankLab=sub('Tid mot placering',plot([{values:ts}],tickValues(ts,i=>String(i+1)),tm,'Sluttid i sorterad ordning')+
+    hint('Välj en rad i resultatlistan. Lika tider ger samma beräknade placering.')+range('place',1,n,Math.ceil(n/2),'Välj position i den sorterade resultatlistan')+'<output class="readout" id="placeText"></output>');
   const goal=sub('Vad räcker tiden till?',hint('Skriv en måltid för att se hur många som var snabbare.')+`<div class="line"><input class="time" aria-label="Måltid för placering" id="testTime" value="${tm(f.median)}">${btn('testTime','Visa placering','','solid')}</div><output id="testResult" class="readout"></output>`);
   const quantiles=sub('Percentiler och målgång',`<div class="thresholds">${quant.map(p=>btn('quant',`<span>P${p*100}</span><b>${tm(q(ts,p))}</b>`,Math.round(q(ts,p)))).join('')}</div>`+hint('P50 är medianen. Välj en tidsgräns för att se placeringen.'));
   const tight=fin.slice(1).map((r,i)=>[fin[i],r]).sort(([a,b],[c,d])=>b.t-a.t-(d.t-c.t))[0];
@@ -51,7 +51,8 @@ export function segmentLab(e,sex,chosen,speed){
     s.values.length>=5?tm(s.median):'–',s.values.length>=5?pace(s.median,s.km,speed):'–',s.values.length>=10?tm(s.iqr):'–',s.values.length>=5?fmt(s.relative)+' %':'–']))+
     hint('Fartindex är medianen av löparnas fart i förhållande till egen snittfart. Under 100 % betyder att de sprang långsammare här. Längderna bygger på kontrollnamnen och distansens nominella längd.'));
   const tableRank=sub('Placeringsexpressen',l.i===0?hint('Det finns ingen inbördes placering vid start. Välj en senare delsträcka för att se avancemang.'):
-    table(['Löpare','Före','Efter','Vinst'],l.gains.slice(0,5).map(({r,gain})=>[link(r),rank(r.pass[l.i],l.from.reference),rank(r.pass[l.i+1],l.to.reference),(gain>0?'+':'')+gain]))+hint('Jämförelsen använder samma '+f.complete.length+' fullföljande med alla passeringar på hela banan.'));
+    !l.gains.some(g=>g.gain>0)?hint('Inga registrerade avancemang bland fullföljande med komplett tidsserie.'):
+    table(['Löpare','Före','Efter','Vinst'],l.gains.filter(g=>g.gain>0).slice(0,5).map(({r,gain})=>[link(r),rank(r.pass[l.i],l.from.reference),rank(r.pass[l.i+1],l.to.reference),(gain>0?'+':'')+gain]))+hint('Jämförelsen använder samma '+f.complete.length+' fullföljande med alla passeringar på hela banan.'));
   const dnf=sub('Sista passering före avbrott',f.stations.slice(0,-1).map((s,i)=>bar(i?s.name:'Ingen passering',s.lastDNF,f.dnf,s.lastDNF,'amber')).join('')+hint('Sista kända kontroll för de '+f.dnf+' som bröt. Exakt plats för avbrottet är okänd.'));
   const cover=sub('Fältet genom loppet',table(['Kontroll','Passerade','Median för fullföljande','P25–P75'],f.stations.slice(1).map(s=>[s.name,s.count,s.times.length>=5?tm(s.median):'–',s.times.length>=10?tm(q(s.times,.25))+' – '+tm(q(s.times,.75)):'–'])));
   const groups=['K','M',''].map(s=>field(e,s));
@@ -61,10 +62,10 @@ export function segmentLab(e,sex,chosen,speed){
   })]))+hint('Mediantid och andel av hela fältets mediantid. Mörkare grönt motsvarar kortare tid. Minst fem observationer per grupp.'));
   const changing=f.legs.slice(1).flatMap(l=>l.gains.slice(0,1).map(g=>({...g,l}))).sort((a,b)=>b.gain-a.gain)[0];
   const strongest=[...f.legs].filter(s=>s.values.length>=5).sort((a,b)=>a.relative-b.relative)[0];
-  return head+hint(sexText(sex)+' · '+e.label+' '+e.year+'. Endast uppmätta intilliggande tider ingår i delsträckorna.')+chooser+pick+
+  return head+hint(sexText(sex)+' · '+e.label+' '+e.year+'. Delsträckstiderna gäller fullföljande med två intilliggande mätningar.')+chooser+pick+
     `<div class="grid2">${top(l,'Snabbast på vald delsträcka')}${tableRank}</div>${segments}
     ${strongest?`<p class="insight">Lägst fart i förhållande till loppets snitt hade fältet på <b>${strongest.name}</b> (${fmt(strongest.relative)} %). ${changing?.gain>0?link(changing.r)+' tog '+changing.gain+' placeringar på '+changing.l.name+'.':''}</p>`:''}
-    <div class="grid2">${top(f.legs.at(-1),'Starkaste avslutning · sista delsträckan')}${dnf}${cover}${grid}</div>`;
+    <div class="grid2">${top(f.legs.at(-1),'Snabbast på sista delsträckan')}${dnf}${cover}${grid}</div>`;
 }
 export function courseDetail(e) {
   const track=e.track,{dm,step}=track.profile;

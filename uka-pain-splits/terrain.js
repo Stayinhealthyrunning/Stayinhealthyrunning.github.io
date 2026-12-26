@@ -1,6 +1,6 @@
-import {replayRows,field,rank,tm,signed,pace,fmt} from './field.js';
-import {esc} from './charts.js';
-import {personalInsights} from './personal.js?v=1';
+import {replayRows,field,rank,tm,signed,pace,fmt} from './field.js?v=review26';
+import {esc} from './charts.js?v=review26';
+import {personalInsights} from './personal.js?v=review26';
 let openDialog;
 export function openTrack(edition,results,{index=0,at=0,duration=0,camera='flight',name='Kartduell',manual=null}={}){
   openDialog?.close();

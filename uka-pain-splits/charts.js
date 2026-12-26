@@ -1,4 +1,4 @@
-import {fmt,tm,pace,rank,pct,q} from './field.js';
+import {fmt,tm,pace,rank,pct,q} from './field.js?v=review26';
 export const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const row=(cells)=>'<tr>'+cells.map(c=>`<td>${c??'–'}</td>`).join('')+'</tr>';
 export const table=(headers,rows,cls='')=>`<div class="tableWrap" tabindex="0" role="region" aria-label="${esc(headers.join(' · '))}"><table class="${cls}"><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`;
@@ -10,16 +10,17 @@ export function plot(series,xticks,lab,desc,{zero=false,h=193}={}) {
   const values=series.flatMap(s=>s.values.filter(Number.isFinite));
   if(!values.length)return '';
   let min=Math.min(...values,zero?0:Infinity),max=Math.max(...values,zero?0:-Infinity);
-  if(min===max){min-=1;max+=1}
-  const x=(i,n)=>84+497*i/Math.max(1,n-1),y=t=>h-32-(h-52)*(t-min)/(max-min||1);
-  const grid=[min,(max+min)/2,max].map(t=>`<path stroke="#d4e4dd" d="M81 ${y(t)}H583"/><text x="73" y="${y(t)+5}" text-anchor="end">${esc(lab(t))}</text>`).join('');
+  const flat=min===max;
+  const x=(i,n)=>135+446*(xticks.fractions?.[i]??i/Math.max(1,n-1));
+  const y=t=>flat?(h-12)/2:h-32-(h-52)*(t-min)/(max-min);
+  const grid=[...new Map([min,(max+min)/2,max].map(t=>[lab(t),t])).values()].map(t=>`<path stroke="#d4e4dd" d="M132 ${y(t)}H583"/><text x="122" y="${y(t)+5}" text-anchor="end">${esc(lab(t))}</text>`).join('');
   const axis=xticks.map((s,i)=>s!=null?`<text x="${x(i,xticks.length)}" y="${h-6}" text-anchor="${i===0?'start':i===xticks.length-1?'end':'middle'}">${esc(s)}</text>`:'').join('');
   const curves=series.map(({values,color='#007552'})=>{
     const d=values.map((t,i)=>!Number.isFinite(t)?'':(Number.isFinite(values[i-1])?'L':'M')+x(i,values.length)+' '+y(t)).join(' ');
     const dots=values.length<18?values.map((v,i)=>Number.isFinite(v)?`<circle cx="${x(i,values.length)}" cy="${y(v)}" r="4.5" stroke="white" fill="${color}"><title>${esc(lab(v))}</title></circle>`:'').join(''):'';
     return `<path d="${d}" fill="none" stroke="${color}" stroke-width="3.5"/>${dots}`;
   }).join('');
-  return `<svg class="plot" role="img" aria-label="${esc(desc)}" viewBox="0 0 606 ${h}">${grid}${axis}${curves}</svg>`;
+  return `<div class="plotArea" tabindex="0" role="region" aria-label="${esc(desc)}"><svg class="plot" role="img" aria-label="${esc(desc)}" viewBox="0 0 606 ${h}">${grid}${axis}${curves}</svg></div>`;
 }
 export function bar(label,n,max,right,cls='') {
   return `<div class="barRow ${cls}"><span>${label}</span><div><i style="width:${100*n/Math.max(1,max)}%"></i></div><b>${right}</b></div>`;
@@ -32,7 +33,17 @@ export function distribution(times) {
   return `<div class="hist">${bins.map((n,i)=>`<button data-bin="${a+i*step}" data-size="${step}" title="${tm(a+i*step)} till före ${tm(a+(i+1)*step)} · ${n} i mål" aria-label="${n} målgångar från ${tm(a+i*step)} till före ${tm(a+(i+1)*step)}"><b>${n}</b><i style="height:${n/Math.max(...bins)*100}%"></i></button>`).join('')}</div>
   <div class="between"><span>${tm(a)}</span><span>${step/60} min per stapel</span><span>${tm(b+step)}</span></div>`;
 }
-export const ticks=e=>e.x.map((d,i)=>!i?'Start':i===e.x.length-1?'Mål':e.x.length>9&&i%2?null:fmt(d));
+export function ticks(e){
+  const fractions=e.x.map(d=>d/e.km);
+  let prev=0;
+  const labels=fractions.map((f,i)=>{
+    if(!i)return 'Start';
+    if(i===fractions.length-1)return 'Mål';
+    if(f-prev<(prev===0 ? .18:.14)||1-f<.17)return null;
+    prev=f;return fmt(e.x[i]);
+  });
+  return Object.assign(labels,{fractions});
+}
 export const splitsPlot=(e,runners,point='pass',label=tm,zero=false)=>plot(runners.map((r,i)=>({values:r[point],color:['#ba4329','#186a9e','#008367','#c15a13','#6251bc'][i]})),ticks(e),label,'Tid vid kontrollerna i ordning. Värden finns i tabellen.',{zero});
 export function routePlot(track,poster=false,section=null){
   const p=track.points;

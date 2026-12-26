@@ -1,11 +1,11 @@
 import {resultsFor} from './provider.js';
-import {lists,course} from './event.js?v=tempo30';
+import {lists,course} from './event.js?v=review26';
 import {seconds,time,compare} from './metrics.js';
-import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=podium1';
-import {esc,table,hint,sub,bar} from './charts.js';
-import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,podiumButtons,duelPanel} from './panels.js?v=tempo30';
-import {overview,timeStatus,segmentLab,courseDetail,history as historyPanel} from './statistics.js?v=podium1';
-import {stretch,highlights,classes,clubPanel,clubResults,savedPanel} from './insights.js?v=podium1';
+import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=review26';
+import {esc,table,hint,sub,bar} from './charts.js?v=review26';
+import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,podiumButtons,duelPanel} from './panels.js?v=review26';
+import {overview,timeStatus,segmentLab,courseDetail,history as historyPanel} from './statistics.js?v=review26';
+import {stretch,highlights,classes,clubPanel,clubResults,savedPanel} from './insights.js?v=review26';
 let from=0,to=1,sortBy='time',expanded=false,highlightMode=0;
 const $=id=>document.getElementById(id);
 const years=[...new Set(lists.map(m=>m.year))];
@@ -63,7 +63,9 @@ function change(key,anchor='race-header'){
     url.searchParams.set('ar',meta.year);url.searchParams.set('distans',meta.key);
     url.hash=anchor;location.assign(url);return;
   }
-  active=events[key];chosen=[];person=null;sex='';
+  if(active===events[key]){scroll(anchor);return}
+  chosen=chosen.filter(r=>r.family===events[key].family);
+  active=events[key];person=null;
   resetScope();render();writeState(true,anchor);scroll(anchor);
 }
 function finder(){
@@ -95,7 +97,9 @@ function updatePicks(){
   const prof=$('runner-analysis');
   prof.hidden=!person;
   prof.innerHTML=person?profile(events[person.key],person,saved,chosen):'';
+  const manual=$('direct-comparison').querySelector('.manual');
   $('direct-comparison').innerHTML=comparison(active,chosen,events);
+  if(manual)$('direct-comparison').querySelector('.manual').replaceWith(manual);
   const camera=$('camera')?.value,duration=$('duration')?.value;
   const mapEvent=chosen.length>=1&&chosen.every(r=>r.key===chosen[0].key)?events[chosen[0].key]:active;
   $('map-duel').innerHTML=duelPanel(mapEvent,chosen);
@@ -169,8 +173,8 @@ function method(){
     <p>Totalt ${fmt(n)} poster i 24 listor 2021–2026. Varje lista har stämts av mot hela tävlingen hos <a href="${source(active)}" rel="noopener noreferrer" target="_blank">Race Result</a>. Källan är tävling ${active.source}, distansgrupp ${active.family}. <a href="https://www.ukapain.se/resultat" target="_blank" rel="noopener noreferrer">Arrangörens resultatarkiv</a>.</p></details>
     <details><summary>Placeringar, mellantider och jämförelser</summary>
     <p>Sluttiden är tiden från gemensam start för placerade resultat. Klassplatsen kommer från listan. Totalplaceringar och kontrollplaceringar beräknas som ett plus antalet snabbare tider. Lika tider får samma placering. En registrerad tid på ett brutet lopp räknas aldrig som målgång.</p>
-    <p>Delsträckor kräver två intilliggande mätningar. Start anges som noll. Sista delsträckan är ingen separat spurtmätning. Saknade tider markeras med streck. Fart och tempo använder nominella kilometer från distans och kontrollnamn, även för 100 miles (160,93 km). Faktisk löpsträcka kan avvika.</p>
-    <p>Medianer bygger på minst fem tider, kvartiler på tio och deciler på tjugo. För jämförelser mellan olika år gäller fältet i respektive upplaga. Årsvisa banversioner har inte verifierats.</p></details>
+    <p>Delsträckor kräver två intilliggande mätningar. Start anges som noll. Sista delsträckan är ingen separat spurtmätning. Saknade tider markeras med streck. Profilen och kartan visar placering bland alla med registrerad tid vid respektive kontroll. Placeringsexpressen jämför fullföljande med komplett tidsserie. För en egen delsträcka krävs mätningar vid båda ändpunkterna och målgång. Fart och tempo använder nominella kilometer från distans och kontrollnamn, även för 100 miles (160,93 km). Faktisk löpsträcka kan avvika.</p>
+    <p>Fältets och klassernas medianer bygger på minst fem tider, kvartiler på tio och deciler på tjugo. För jämförelser mellan olika år gäller fältet i respektive upplaga. Årsvisa banversioner har inte verifierats.</p></details>
     <details><summary>Kartor och höjder</summary><p>Terrängmotorn använder arrangörens fyra GPX-spår i kartregistret för 2025 och ortofoto från Lantmäteriet. Bilden visar en illustrerad sommarterräng. UKA:s höjder bygger på Copernicus GLO-30. Kontrollerna projiceras på referensspåret efter relativ distans. Lägen och avstånd mellan löparna är uppskattningar. Kartan är avsedd för uppspelning.</p></details>
     <details id="privacy"><summary>Integritet och rättelser</summary><p>Namnen kommer från tävlingens resultatlistor. Åldersuppgifter saknas. Varje resultat har en egen kod. Vi kopplar inte ihop deltagare mellan olika år.</p>
     <p>Vill du dölja ditt namn eller rätta ett resultat? <a href="mailto:stefan.stebe3@gmail.com?subject=UKA%20PAIN">Mejla Stefan Bengtsson</a> och ange år, distans och resultatkod. Du kan också använda länken i din resultatprofil.</p><p>Dina sparade koder finns bara i din webbläsare. <a href="https://www.loppanalys.se/integritet/">Läs mer om hur vi behandlar uppgifterna</a></p>${btn('forget','Ta bort sparade koder')}</details>`;
@@ -266,7 +270,10 @@ function openMap(rows,index=0,at=0){
 async function copy(profile=null){
   writeState();
   const u=new URL(location.href);
-  if(profile){u.searchParams.set('profil',profile.id);u.searchParams.set('val','ingen');u.hash='runner-analysis'}
+  if(profile){
+    const entry=lists.find(m=>m.year===profile.year&&m.family===profile.family);
+    u.searchParams.set('ar',entry.year);u.searchParams.set('distans',entry.key);
+    u.searchParams.set('profil',profile.id);u.searchParams.set('val','ingen');u.hash='runner-analysis'}
   try{await navigator.clipboard.writeText(u.href);notice('Länk kopierad.')}
   catch{
     $('infoTitle').textContent='Kopiera länk';

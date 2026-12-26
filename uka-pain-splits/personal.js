@@ -1,4 +1,4 @@
-import {pace,q,rank} from './field.js';
+import {pace,q,rank} from './field.js?v=review26';
 
 // Use timing distances, never the length of the reference GPX. Do not
 // interpolate missing splits or assign a placement to the mass start.
@@ -23,8 +23,8 @@ export function personalInsights(e,r,group){
     add('slow','Tuffaste delsträckan',slow,'Lägst fart · '+pace(slow.s,1),(slow.a+slow.b)/2);
   }
   const gains=legs.slice().sort((a,b)=>b.gain-a.gain);
-  for(const l of [gains[0],gains.at(-1)]){
-    if(!l.gain)continue;
+  for(const l of [gains.find(x=>x.gain>0),gains.findLast(x=>x.gain<0)]){
+    if(!l)continue;
     const change=(l.gain>0?'+':'−')+Math.abs(l.gain);
     add(l.gain>0?'gain':'loss',l.gain>0?'Största placeringslyftet':'Största placeringstappet',
       l,'Totalplats '+place(l.i)+' → '+place(l.i+1)+' ('+change+')',l.b);
