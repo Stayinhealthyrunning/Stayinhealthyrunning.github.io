@@ -74,7 +74,7 @@ async function start(){
     mode='near';lift=0;figures=undefined;stride=0;flightTime=0; pitch=undefined;angle=undefined;
     elapsed=zoom=0;overview=true;angle=undefined;stop();refresh();
   }
-  let labels,identities,models,stops,standings,reviewFrame;
+  let labels,identities,models,stops,standings,reviewFrame,updateInsights;
   const review=route.race==='uka'&&params.get('analys')==='1'&&window.frameElement?.ukaReview;
   const integration=review?await import('../replay.js?v=podium1'):null;
   const analysis=page?.attachAnalysis(route,length,colors,seconds=>{
@@ -244,6 +244,7 @@ async function start(){
     const tracked=group||$('follow').value==='leader'?lead:racers.find(r=>r.i===+$('follow').value);
     analysis?.position(tracked.d);
     reviewFrame?.(racers);
+    updateInsights?.(elapsed);
     const target=group?lead.d-gap/2:tracked.d;
     const flight=$('camera').value==='flight'&&!overview;
     if(flight&&playing&&zoom===1)flightTime+=dt;
@@ -428,6 +429,11 @@ async function start(){
   if(review){
     setData(integration.reviewSeries(review,route,length),review.rows.map(r=>r.display||r.name),false);
     reviewFrame=integration.attachReview(review,length,end,stops,colors);controls.mode();
+    if(data.length===1&&!review.manual&&Array.isArray(review.personal)){
+      import('./personal-view.js?v=1').then(({personalView})=>{
+        updateInsights=personalView(review.personal);refresh();
+      }).catch(error=>console.warn('Personliga insikter',error));
+    }
   }else if(matched&&(params.get('tider')==='chip'||(page&&!params.has('tider'))))useRecorded();else setData();
   if(params.get('folj')==='ledaren')$('follow').value='leader';
   if(params.has('kontroll'))goToControl(stops.find(s=>s.d===1000*Number(params.get('kontroll'))));

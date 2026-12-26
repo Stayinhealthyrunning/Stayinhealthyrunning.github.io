@@ -1,5 +1,5 @@
 import {resultsFor} from './provider.js';
-import {lists,course} from './event.js';
+import {lists,course} from './event.js?v=insikt1';
 import {seconds,time,compare} from './metrics.js';
 import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=podium1';
 import {esc,table,hint,sub,bar} from './charts.js';
@@ -88,7 +88,7 @@ function search(){
   $('hits').innerHTML=searchContent(results.slice(0,5),chosen,saved)+(results.length>5?btn('allHits','Visa alla träffar i resultatdatabasen','','link'):'');
   document.querySelectorAll('.star').forEach(b=>b.setAttribute('aria-label',(saved.includes(b.dataset.value)?'Ta bort sparad ':'Spara ')+displayName(byId.get(b.dataset.value))));
   $('quick').innerHTML=`<div class="pickSummary">${chosen.length?chosen.map(r=>`<div class="between"><b>${link(r)} · ${r.year}</b><span>${tm(r.t)}</span>${btn('pick','×',r.id,'remove')}</div>`).join(''):hint('Välj målgångar från resultatlistan.')}</div>
-    <div class="actions">${chosen.length>=2?btn('jump','Jämför','direct-comparison','solid'):''}${chosen.length>=2&&chosen.every(r=>r.key===chosen[0].key)?btn('duel','Kartduell i 3D','','solid'):''}${chosen.length?btn('clear','Rensa','','link'):''}</div>${podiumButtons(active)}`;
+    <div class="actions">${chosen.length>=2?btn('jump','Jämför','direct-comparison','solid'):''}${chosen.length===1?btn('duel','Följ i 3D','','solid'):chosen.length>=2&&chosen.every(r=>r.key===chosen[0].key)?btn('duel','Kartduell i 3D','','solid'):''}${chosen.length?btn('clear','Rensa','','link'):''}</div>${podiumButtons(active)}`;
   document.querySelectorAll('.remove').forEach(b=>b.setAttribute('aria-label', 'Ta bort '+displayName(byId.get(b.dataset.value))+' från jämförelsen' ));
 }
 function updatePicks(){

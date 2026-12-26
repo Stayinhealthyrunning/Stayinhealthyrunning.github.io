@@ -1,5 +1,6 @@
 import {replayRows,field,rank,tm,signed,pace,fmt} from './field.js';
 import {esc} from './charts.js';
+import {personalInsights} from './personal.js?v=1';
 let openDialog;
 export function openTrack(edition,results,{index=0,at=0,duration=0,camera='flight',name='Kartduell',manual=null}={}){
   openDialog?.close();
@@ -11,7 +12,7 @@ export function openTrack(edition,results,{index=0,at=0,duration=0,camera='fligh
   const stage=dialog.querySelector('.mapStage'),note=stage.firstElementChild,frame=document.createElement('iframe');
   frame.title='UKA PAIN · 3D och synkroniserad höjdprofil';
   frame.hidden=true;
-  const params=new URLSearchParams({spar:edition.track.id,ar:'2025',kamera:'helikopter',hastighet:'45',analys:'1'});
+  const params=new URLSearchParams({spar:edition.track.id,ar:'2025',kamera:'helikopter',hastighet:'45',analys:'1',v:'insikt1'});
   const src='/uka-pain-splits/terrain/?'+params;
   const group=field(edition);
   const runners=manual?manual.map((t,i)=>({name:'AB'[i],points:[[0,0],[1,t]]})):replayRows(edition,results);
@@ -25,7 +26,8 @@ export function openTrack(edition,results,{index=0,at=0,duration=0,camera='fligh
         t?signed(t-Math.min(...group.stations[at].all)):'–',leg?rank(leg,reference.values):'–']};
     })};
   });
-  frame.ukaReview={manual:!!manual,analysis,route:edition.track.id,hash:edition.track.profile.hash,rows:runners,
+  const personal=!manual&&results.length===1?personalInsights(edition,results[0],group):null;
+  frame.ukaReview={personal,manual:!!manual,analysis,route:edition.track.id,hash:edition.track.profile.hash,rows:runners,
     stops:edition.stops.map((s,i)=>[edition.x[i]/edition.km,s]),index,at,camera,duration,year:edition.year};
   function failed(){
     if(!dialog.open)return;

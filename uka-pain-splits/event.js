@@ -1,4 +1,4 @@
-import {course} from './terrain.js';
+import {course} from './terrain.js?v=insikt1';
 export {course};
 // Tävlingskonfiguration och antal poster i respektive resultatlista.
 export const event={title:'UKA PAIN Splits',first:3};
