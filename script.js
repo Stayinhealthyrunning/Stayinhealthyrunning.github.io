@@ -1,4 +1,4 @@
-import { races } from '/races.js?v=20261221-ukapain';
+import { races } from '/races.js?v=20261226-fjall';
 
 const esc = value => String(value ?? '').replace(/[&<>'"]/g, char => ({
   '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'

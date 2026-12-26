@@ -1,4 +1,66 @@
 export const races = [
+{
+  "key": "salen",
+  "name": "Fjällmaraton Sälen",
+  "description": "Jämför löpare på 21 och 42 km genom Sälenfjällen. Följ mellantiderna i 3D och planera ditt lopp.",
+  "distances": [
+    "21 km",
+    "42 km"
+  ],
+  "years": [
+    2024,
+    2025,
+    2026
+  ],
+  "terrain": "trail",
+  "status": "Tillgänglig",
+  "available": true,
+  "url": "/fjallmaraton-salen-splits/",
+  "image": "/fjall/salen.webp",
+  "imageAlt": "Illustration av Fjällmaraton Sälen",
+  "imagePosition": "center center"
+},
+{
+  "key": "are",
+  "name": "Fjällmaraton Årefjällen",
+  "description": "Analysera resultat från 2018–2020. Utforska fem referensbanor i 3D från 2022, 2023 och 2026.",
+  "distances": [
+    "27 km",
+    "43 km",
+    "100 km"
+  ],
+  "years": [
+    2018,
+    2019,
+    2020
+  ],
+  "terrain": "trail",
+  "status": "Tillgänglig",
+  "available": true,
+  "url": "/fjallmaraton-arefjallen-splits/",
+  "image": "/fjall/are.webp",
+  "imageAlt": "Illustration av Fjällmaraton Årefjällen",
+  "imagePosition": "center center"
+},
+{
+  "key": "idre",
+  "name": "Idre Fjällmaraton",
+  "description": "Bananalys av Renens stig. Spela upp egna tider i 3D och jämför höjd och skog längs två banversioner. Personresultat saknas ännu.",
+  "distances": [
+    "45 km"
+  ],
+  "years": [
+    2021,
+    2024
+  ],
+  "terrain": "trail",
+  "status": "Bananalys",
+  "available": true,
+  "url": "/idre-fjallmaraton-splits/",
+  "image": "/fjall/idre.webp",
+  "imageAlt": "Illustration av Idre Fjällmaraton",
+  "imagePosition": "center center"
+},
   {
     key: 'uka-pain',
     name: 'UKA PAIN',

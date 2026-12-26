@@ -1,0 +1,8 @@
+body[data-area=idre]{--forest:#242949;--ink:#202842;--green:#89401e;--gold:#ffb378;--mint:#fff0dd;--paper:#f6f4f1}
+body[data-area=are]{--forest:#132842;--green:#943457;--ink:#182945;--paper:#f4f5f9;--mint:#fbe9ef;--gold:#ffb3af}
+body[data-area=salen]{--forest:#073d42;--green:#006865;--gold:#ffd277;--mint:#def2ef}
+body .hero:before{background:linear-gradient(90deg,var(--forest),transparent 90%),linear-gradient(0deg,#071931a1,transparent 65%)}
+body .hero h1{font-size:clamp(2rem,4vw,3.8rem);max-width:15ch;text-wrap:balance;overflow-wrap:anywhere}
+body .heroImg{object-position:center 45%}
+#banor{margin:24px auto}#nature .gridCourse{margin:20px auto}#nature svg{max-height:300px}#own .controls{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}#own input{display:block;width:10em;max-width:100%}#own button{margin-top:12px}.localLink{color:var(--gold);font-weight:750}
+@media(max-width:700px){body .hero:before{background:linear-gradient(0deg,var(--forest),#09192994 68%,#09192942)}body .hero .intro{padding-top:95px}#trackChoice{max-width:100%}}
