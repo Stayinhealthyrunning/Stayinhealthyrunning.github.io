@@ -1,5 +1,5 @@
 import {resultsFor} from './provider.js';
-import {lists,course} from './event.js?v=insikt1';
+import {lists,course} from './event.js?v=skog1';
 import {seconds,time,compare} from './metrics.js';
 import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=podium1';
 import {esc,table,hint,sub,bar} from './charts.js';

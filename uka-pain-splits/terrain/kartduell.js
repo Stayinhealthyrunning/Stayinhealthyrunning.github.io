@@ -55,6 +55,7 @@ async function start(){
   const middle=bounds.map(([min,max])=>(min+max)/2);
   const longitude=Math.cos(middle[1]*radians);
   const tileMetres=111195*Math.min((gx(tile)-gx(0))*longitude,gy(0)-gy(tile));
+  let music;
   let data,elapsed=0,end,playing=false,zoom=0,angle,last,request,patch,key='',pending='',overview=true;
   function refresh(){
     cancelAnimationFrame(request);
@@ -65,7 +66,7 @@ async function start(){
   let paused=false;
   function stop(hold=false){
     paused=hold;
-    playing=false;last=undefined;
+    playing=false;last=undefined;music?.(false,elapsed===0);
     $('play').textContent=elapsed>=end?'Spela igen':elapsed||zoom?'Fortsätt':'Start';
   }
   const groundPitch=terrainCamera();
@@ -76,7 +77,7 @@ async function start(){
   }
   let labels,identities,models,stops,standings,reviewFrame,updateInsights;
   const review=route.race==='uka'&&params.get('analys')==='1'&&window.frameElement?.ukaReview;
-  const integration=review?await import('../replay.js?v=podium1'):null;
+  const integration=review?await import('../replay.js?v=skog1'):null;
   const analysis=page?.attachAnalysis(route,length,colors,seconds=>{
     $('time').value=seconds;
     $('time').oninput();
@@ -409,7 +410,7 @@ async function start(){
     if(playing){stop(true);return}
     if(elapsed>=end)reset();
     if(elapsed===0)overview=false;
-    paused=false;playing=true;last=undefined;$('play').textContent='Pausa';refresh();
+    paused=false;playing=true;last=undefined;music?.(true);$('play').textContent='Pausa';refresh();
   };
   $('reset').onclick=reset;
   $('time').oninput=()=>{mode='near';lift=0;figures=undefined;elapsed=Math.min(end,+$('time').value);zoom=1;overview=false;stop();refresh()};
@@ -438,5 +439,8 @@ async function start(){
   if(params.get('folj')==='ledaren')$('follow').value='leader';
   if(params.has('kontroll'))goToControl(stops.find(s=>s.d===1000*Number(params.get('kontroll'))));
   $('play').disabled=false;
+  import('./forest-music.js?v=1').then(({forestMusic})=>{
+    music=forestMusic($('play'));music(playing);
+  }).catch(error=>console.warn('Musik',error));
 }
 start().catch(e=>{if(new URLSearchParams(location.search).has('analys'))window.frameElement?.dispatchEvent(new Event('ukaFailure'));$('status').textContent='Laddning misslyckades · '+e.message});

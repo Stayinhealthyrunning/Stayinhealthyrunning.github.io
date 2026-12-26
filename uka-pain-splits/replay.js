@@ -79,31 +79,6 @@ export function attachReview(payload,length,end,stops,colors) {
     switcher.onchange=build;build();
     document.querySelector('.times').hidden=true;
   }
-  const vol=document.createElement('input'),music=document.createElement('button');
-  vol.type='range';vol.min=0;vol.max=100;vol.value=20;vol.setAttribute('aria-label','Musikvolym');vol.style.width='90px';
-  music.textContent='Musik av';music.setAttribute('aria-pressed','false');
-  let context,bus,pulse,beat=0;
-  // Original quiet arpeggio. Audio is opt-in and follows the race clock.
-  function note(){
-    if(!context||context.state!=='running'||get('play').textContent!=='Pausa'||document.hidden)return;
-    const chord=[[50,57,62,65],[46,53,60,65],[48,55,60,64],[45,52,60,64]][Math.floor(beat/8)%4];
-    const tone=chord[[0,2,1,3,2,1,3,1][beat++%8]];
-    const osc=context.createOscillator(),gain=context.createGain(),now=context.currentTime;
-    osc.type='sine';osc.frequency.value=440*2**((tone-69)/12);
-    gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.32,now+.03);
-    gain.gain.exponentialRampToValueAtTime(.0001,now+1.15);
-    osc.connect(gain);gain.connect(bus);osc.start(now);osc.stop(now+1.2);
-  }
-  function quit(){clearInterval(pulse);context?.close();context=bus=null;music.textContent='Musik av';music.setAttribute('aria-pressed','false')}
-  music.onclick=async()=>{
-    if(context)return quit();
-    try{
-      context=new AudioContext();bus=context.createGain();bus.connect(context.destination);
-      vol.oninput=()=>{if(bus)bus.gain.value=+vol.value/100};vol.oninput();
-      await context.resume();if(!context)return;
-      music.textContent='Musik på';music.setAttribute('aria-pressed','true');pulse=setInterval(note,335);note();
-    }catch{quit();music.textContent='Ljud saknas'}
-  };
   // Keep the map and transport controls together. Secondary tools stay within reach.
   const tools=document.createElement('div');tools.hidden=true;
   tools.className='extraControls';
@@ -113,7 +88,7 @@ export function attachReview(payload,length,end,stops,colors) {
   short.type='button';short.textContent='Fler reglage';short.setAttribute('aria-expanded','false');
   tools.id='moreOptions';short.setAttribute('aria-controls',tools.id);
   nav.after(tools);
-  extra.append(get('reset'),timeSelect,get('steep').closest('label'),music,vol);
+  extra.append(get('reset'),timeSelect,get('steep').closest('label'));
   nav.append(short);
   short.onclick=()=>{
     tools.hidden=!tools.hidden;
@@ -144,7 +119,6 @@ export function attachReview(payload,length,end,stops,colors) {
   const resize=new ResizeObserver(()=>window.dispatchEvent(new Event('resize')));
   resize.observe(get('layers'));
   window.addEventListener('pagehide',()=>resize.disconnect(),{once:true});
-  window.addEventListener('pagehide',quit,{once:true});
   if(['chase','flight','map'].includes(camera))get('camera').value=camera;
   const follow=get('follow');
   follow.value=rows.length>1&&!at?'group':String(index);
