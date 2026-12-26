@@ -83,7 +83,7 @@ export async function patchData(config,shared){
   }
   let layers;
   async function mosaic(args){
-    const render=await (layers??=makeMosaic(config,shared).catch(error=>{layers=null;throw error}));
+    const render=await (layers??=(shared?.renderMosaic??makeMosaic)(config,shared).catch(error=>{layers=null;throw error}));
     const {mask,verge,...image}=await render(args);
     return {...image,...packTrees({...args,mask,verge})};
   }

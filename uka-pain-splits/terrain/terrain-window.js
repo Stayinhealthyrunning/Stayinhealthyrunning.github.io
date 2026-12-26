@@ -1,12 +1,13 @@
 import {textureFactor} from './helicopter-lod.js';
 import {paint} from './roads.js';
+import {patchData} from './patch-data.js?v=mobile2';
 import {makeSampler} from './patch-sampler.js';
 import {loadSki,localFeatures} from './ski.js';
 import {loadRelief} from './relief.js';
 import {indexRoute} from './replay.js';
 export {patchAxis} from './patch-data.js';
 
-export async function loadWindow(route,{illustration=false}={}) {
+export async function loadWindow(route,{illustration=false,compact=false}={}) {
   async function json(url) {
     const response=await fetch(url);
     if(!response.ok) throw Error(url);
@@ -35,10 +36,15 @@ export async function loadWindow(route,{illustration=false}={}) {
   // Preserve all v68 graphics. Only the geographic height sampler changes.
   const relief={...baseRelief};
   const {id,race,sha256}=route;
-  const sampler=makeSampler({route:{id,race,sha256},bounds:m.bounds,size:m.size,
+  const config={route:{id,race,sha256},bounds:m.bounds,size:m.size,
     map:relief.map,legacyHeight:relief.height,tile,ranges:m.canopy,canopy,omit:shore.omit,
     mosaic:{base,sourceMeta,surface,pondList:shore.ponds,groundBoxes:ski.groundBoxes,
-      tiles:m.tiles,factor:m.factor,illustration}},illustration,{original,network:ski.network});
+      tiles:m.tiles,factor:m.factor,illustration}};
+  const shared={original,network:ski.network};
+  const mobile=illustration&&race==='uka'&&ski.groundBoxes?.length===0&&compact;
+  const sampler=mobile
+    ?await patchData(config,{...shared,renderMosaic:(await import('./mobile-mosaic.js?v=mobile2')).mobileMosaic})
+    :makeSampler(config,illustration,shared);
 
   const overviewHeight=await sampler.overview();
   if(overviewHeight){
@@ -49,7 +55,6 @@ export async function loadWindow(route,{illustration=false}={}) {
   async function loadPatch(cx,cy,speculative=false,radius=1,reduced=false) {
     // Keep a full window of imagery and overlays plus one new row and column.
     const count=radius*2+1,side=count*tile;
-    const compact=typeof matchMedia==='function'&&matchMedia('(max-width: 700px)').matches;
     const factor=textureFactor(side,reduced?Math.min(4,m.factor):m.factor,radius,compact);
     const ticket=speculative?null:++serial;
     const x0=(cx-radius)*tile,y0=(cy-radius)*tile;
@@ -60,7 +65,7 @@ export async function loadWindow(route,{illustration=false}={}) {
     const skiScene={features:localFeatures(ski,x0,y0,side)};
     if(!speculative&&ticket!==serial)return;
     const {height:mesh,heightSource,axis}=heights;
-    return {photo,radius,complete,coverage,originalPatch,trees,treeBlocks,skiScene,height:mesh,heightSource,
+    return {photo,mobile,radius,complete,coverage,originalPatch,trees,treeBlocks,skiScene,height:mesh,heightSource,
       map:{bounds:[gx(x0),gy(y0+side),gx(x0+side),gy(y0)],width:side,height:side,x_pixels:axis,y_pixels:axis}};
 
   }

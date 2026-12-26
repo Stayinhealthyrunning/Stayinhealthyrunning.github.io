@@ -6,7 +6,7 @@ import {terrainCamera,sweep,turn,groupFlightScale} from './flight.js';
 import {singleFile,numberRows,packScale,paintPositions} from './duel-markers.js';
 import {ahead,nextCell} from './duel-window.js';
 import {attachList} from './duel-list.js';
-import {loadWindow} from './terrain-window.js?v=mobile1';
+import {loadWindow} from './terrain-window.js?v=mobile2';
 import {createOrbit} from './orbit.js';
 import {drawSki} from './ski.js';
 import {clock,interpolate,simulate,timelines} from './duel-times.js';
@@ -43,7 +43,8 @@ async function start(){
   const selector='/uka-pain-splits/';
   $('back').href=selector;
   if(page)$('overviewLink').href=selector;
-  const {routeIndex:track,relief,original,crowns,gx,gy,px,py,tile,loadPatch,ski,m}=await loadWindow(route,{illustration:true});
+  const compact=params.get('mobil')==='1'||matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+  const {routeIndex:track,relief,original,crowns,gx,gy,px,py,tile,loadPatch,ski,m}=await loadWindow(route,{illustration:true,compact});
   $('ortho').textContent=m.scene+' · '+m.date+' · '+m.source_m.map(v=>Math.round(v*100)).join('/')+' cm/pixel i källan · cirka 1,25 m/pixel i detaljrutor';
   const atlas=await trackingMap(route.race,ski.network,m);
   let mode='near',lift=0,fromAngle=0;
@@ -141,9 +142,18 @@ async function start(){
   }
   let windows,requestedRadius,wider;
   let generation=0,failed='',retryAt=0,failures=0;
-  const compact=matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+  let queue=Promise.resolve();
+  function release(item){
+    if(compact&&item?.photo?.getContext)item.photo.width=item.photo.height=0;
+  }
   function requestPatch(x,y,radius){
-    return loadPatch(x,y,true,radius,compact&&failures>0);
+    if(!compact)return loadPatch(x,y,true,radius);
+    // Keep at most one new canvas alongside the visible texture. Drop
+    // superseded slider positions before allocating their canvases.
+    const token=generation;
+    const job=queue.then(()=>token===generation?loadPatch(x,y,true,radius,failures>0):undefined);
+    queue=job.then(()=>{},()=>{});
+    return job;
   }
   function detail(center,target,radius,preloadWide){
     const x=Math.floor(px(center[0])/tile),y=Math.floor(py(center[1])/tile),next=x+','+y;
@@ -169,8 +179,9 @@ async function start(){
       const token=++generation,item=windows.take(x,y);
       if(item.value){failed='';failures=0;patch=item.value;key=next;pending='';return true}
       item.promise.then(result=>{
-        if(token!==generation)return;
-        if(!result||pending!==next)return;
+        if(token!==generation||pending!==next){release(result);return}
+        if(!result)return;
+        release(patch);
         failed='';failures=0;patch=result;key=next;pending='';refresh();
       },error=>{
         if(token!==generation||pending!==next)return;
@@ -390,7 +401,7 @@ async function start(){
     });
     if(reordered)$('rows').replaceChildren(...racers.map(r=>standings[r.i].row));
     setText($('view'),overview?'Följvy':'Översikt');
-    setText($('status'),(overview?'Ovanifrån':tracking?'Kartföljning':(flight?'Helikopter':'Följvy')+(local?' · detaljkarta':failed?' · grundkarta':''))+' · '+canvas.dataset.renderer);
+    setText($('status'),(overview?'Ovanifrån':tracking?'Kartföljning':(flight?'Helikopter':'Följvy')+(local?(patch.mobile?' · detaljkarta mobil':' · detaljkarta'):failed?' · grundkarta':''))+' · '+canvas.dataset.renderer);
     if(playing)refresh();
   }
   $('play').onclick=()=>{
