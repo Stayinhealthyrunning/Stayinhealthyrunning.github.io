@@ -6,7 +6,7 @@ import {terrainCamera,sweep,turn,groupFlightScale} from './flight.js';
 import {singleFile,numberRows,packScale,paintPositions} from './duel-markers.js';
 import {ahead,nextCell} from './duel-window.js';
 import {attachList} from './duel-list.js';
-import {loadWindow} from './terrain-window.js';
+import {loadWindow} from './terrain-window.js?v=mobile1';
 import {createOrbit} from './orbit.js';
 import {drawSki} from './ski.js';
 import {clock,interpolate,simulate,timelines} from './duel-times.js';
@@ -140,31 +140,50 @@ async function start(){
     reset();
   }
   let windows,requestedRadius,wider;
-  let generation=0;
+  let generation=0,failed='',retryAt=0,failures=0;
+  const compact=matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+  function requestPatch(x,y,radius){
+    return loadPatch(x,y,true,radius,compact&&failures>0);
+  }
   function detail(center,target,radius,preloadWide){
     const x=Math.floor(px(center[0])/tile),y=Math.floor(py(center[1])/tile),next=x+','+y;
     describe('focusCell',next);
     if(requestedRadius!==radius){
       requestedRadius=radius;
-      windows=radius===2&&wider?wider:radius?ahead((u,v)=>loadPatch(u,v,true,radius)):null;
+      windows=radius===2&&wider?wider:radius?ahead((u,v)=>requestPatch(u,v,radius)):null;
       wider=null;
       generation++;pending='';
     }
     if(!radius)return false;
+    const id=radius+'/'+next;
+    if(failed&&failed!==id){failed='';failures=0}
+    if(failed&&performance.now()<retryAt){
+      // Invalidate a request for a different cell if we crossed back.
+      if(pending){pending='';generation++}
+      return false;
+    }
     const current=key===next&&patch?.radius===radius;
     if(current&&pending){pending='';generation++}
     if(!current&&pending!==next){
       pending=next;
       const token=++generation,item=windows.take(x,y);
-      if(item.value){patch=item.value;key=next;pending='';return true}
+      if(item.value){failed='';failures=0;patch=item.value;key=next;pending='';return true}
       item.promise.then(result=>{
         if(token!==generation)return;
         if(!result||pending!==next)return;
-        patch=result;key=next;pending='';refresh();
-      }).catch(()=>{if(token===generation&&pending===next){pending='';stop();setText($('status'),'Kunde inte läsa detaljruta. Försök igen.')}});
+        failed='';failures=0;patch=result;key=next;pending='';refresh();
+      },error=>{
+        if(token!==generation||pending!==next)return;
+        // The global height mesh and texture are already available.
+        // Leave the playback clock, camera and user pause state alone.
+        pending='';failed=id;
+        retryAt=performance.now()+Math.min(30000,2000*2**Math.min(4,failures++));
+        console.warn('Kartduell: detaljruta',id,error);
+        refresh();
+      });
     }
     if(!preloadWide)wider=null;
-    if(playing&&!overview&&current){
+    if(playing&&!overview&&current&&!compact){
       const [u,v]=nextCell(d=>{
         const point=track.position(Math.min(length,d));
         return [Math.floor(px(point[0])/tile),Math.floor(py(point[1])/tile)];
@@ -249,7 +268,7 @@ async function start(){
     const center=middle.map((v,i)=>focus[i]+(v-focus[i])*(1-blend)**4);
     // Select 3x3, 5x5, 7x7 or 9x9 according to the actual camera footprint.
     // Keep an already-loaded registered mosaic while the next one arrives.
-    const radius=distant?0:preferredRadius;
+    const radius=distant||overview?0:preferredRadius;
     const prefetch=adaptive&&radius===1&&.55*Math.hypot(w,h)/framing>tileMetres*.78;
     const ready=detail(focus,target,radius,prefetch);
     // Keep using the preceding mosaic if it still covers the full screen.
@@ -371,7 +390,7 @@ async function start(){
     });
     if(reordered)$('rows').replaceChildren(...racers.map(r=>standings[r.i].row));
     setText($('view'),overview?'Följvy':'Översikt');
-    setText($('status'),(overview?'Ovanifrån':tracking?'Kartföljning':(flight?'Helikopter':'Följvy')+(local?' · detaljkarta':''))+' · '+canvas.dataset.renderer);
+    setText($('status'),(overview?'Ovanifrån':tracking?'Kartföljning':(flight?'Helikopter':'Följvy')+(local?' · detaljkarta':failed?' · grundkarta':''))+' · '+canvas.dataset.renderer);
     if(playing)refresh();
   }
   $('play').onclick=()=>{

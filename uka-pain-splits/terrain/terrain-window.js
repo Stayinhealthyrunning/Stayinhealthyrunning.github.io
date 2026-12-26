@@ -46,11 +46,11 @@ export async function loadWindow(route,{illustration=false}={}) {
     relief.heightSource=overviewHeight.label;
   }
   let serial=0;
-  async function loadPatch(cx,cy,speculative=false,radius=1) {
+  async function loadPatch(cx,cy,speculative=false,radius=1,reduced=false) {
     // Keep a full window of imagery and overlays plus one new row and column.
     const count=radius*2+1,side=count*tile;
     const compact=typeof matchMedia==='function'&&matchMedia('(max-width: 700px)').matches;
-    const factor=textureFactor(side,m.factor,radius,compact);
+    const factor=textureFactor(side,reduced?Math.min(4,m.factor):m.factor,radius,compact);
     const ticket=speculative?null:++serial;
     const x0=(cx-radius)*tile,y0=(cy-radius)*tile;
     const cells=Array.from({length:count*count},(_,i)=>[cx-radius+i%count,cy-radius+Math.floor(i/count)]);
