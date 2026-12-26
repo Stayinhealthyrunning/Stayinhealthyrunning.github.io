@@ -1,5 +1,5 @@
 import {courseFor,checkpoints,approachTime,checkpointStatus,paintCheckpoints} from './duel-checkpoints.js';
-import {attachControls,figurePicker} from './duel-controls.js';
+import {attachControls,figurePicker} from './duel-controls.js?v=zoom80';
 import {flightRadius,fitsDetail,crownOpacity,hiddenCrownWidth} from './helicopter-lod.js';
 import {trackingMap,mapKey,kilometres} from './tracking-map.js';
 import {terrainCamera,sweep,turn,groupFlightScale} from './flight.js';
@@ -98,6 +98,10 @@ async function start(){
   }
   jump.onchange=()=>goToControl(stops[jump.selectedIndex-1]);
   const chooseFigures=figurePicker($('models'),refresh);
+  // The embedded frame is hidden while loading. Measure the host page
+  // so its temporary zero width does not zoom out desktop replays.
+  const mobileZoom=params.get('mobil')==='1'||(review?window.parent:window)
+    .matchMedia('(max-width: 700px), (pointer: coarse)').matches;
   const controls=attachControls(canvas,key=>{
     if(key!=='size'&&key!=='numbers'){
       if(overview||zoom<1){overview=false;zoom=1;angle=undefined}
@@ -106,7 +110,7 @@ async function start(){
     }
     if(key==='size')figures=undefined;
     refresh();
-  });
+  },mobileZoom);
   function setData(results,numbers,demo,recorded=false){
     $('sourceNote').hidden=!recorded;
     identities=recorded&&numbers?numbers.map(n=>Number(n.slice(1))-1):null;

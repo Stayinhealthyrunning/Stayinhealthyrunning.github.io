@@ -3,9 +3,10 @@ export const defaultSize=40;
 export const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 export const degrees=a=>((a+180)%360+360)%360-180;
 
-export function attachControls(canvas,change){
+export function attachControls(canvas,change,mobile=false){
+  const step=1.25,initialZoom=mobile?1/step:1;
   const el=id=>document.getElementById(id);
-  const controls={zoom:1,bearing:null,tilt:null,size:defaultSize/100,numbers:true};
+  const controls={zoom:initialZoom,bearing:null,tilt:null,size:defaultSize/100,numbers:true};
   const ranges=['magnification','rotation','inclination','figureSize'];
   const units=['%','°','°','%'];
   const inputs=ranges.map(el),outputs=ranges.map(id=>el(id+'Out'));
@@ -36,11 +37,11 @@ export function attachControls(canvas,change){
   rotation.oninput=()=>update('bearing',+rotation.value);
   size.oninput=()=>update('size',+size.value/100);
   el('showNumbers').onchange=e=>update('numbers',e.target.checked);
-  el('zoomLess').onclick=()=>magnify(controls.zoom/1.25);
-  el('zoomMore').onclick=()=>magnify(controls.zoom*1.25);
+  el('zoomLess').onclick=()=>magnify(controls.zoom/step);
+  el('zoomMore').onclick=()=>magnify(controls.zoom*step);
   el('northUp').onclick=()=>update('bearing',controls.bearing===0?null:0);
   el('resetCamera').onclick=()=>{
-    controls.zoom=1;controls.bearing=null;controls.tilt=null;
+    controls.zoom=initialZoom;controls.bearing=null;controls.tilt=null;
     pointers.clear();sync();change('reset');
   };
   // Explicit gesture mode leaves ordinary page scrolling available on touch screens.
