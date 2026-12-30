@@ -41,7 +41,7 @@ export function attachReview(payload,length,end,stops,colors) {
   const names=new Map(payload.stops.map(([p,s])=>[p*length,s]));
   stops.forEach((s,i)=>{s.title=names.get(s.d)||s.title;s.displayName=s.title;menu.options[i+1].textContent=s.title});
   get('stationNote').textContent='Gula markörer visar kontrollernas ungefärliga läge på GPX-spåret. Välj en kontroll för att pausa strax före den. Klicka på en registrerad tid i tabellen för att hoppa till själva passeringen.';
-  get('mode').textContent=payload.manual?'Egna tider · jämn fart':stops.length?'Registrerade tider · uppskattade lägen':'Sluttider · jämn fart';
+  get('mode').textContent=payload.local?'Egna tider · uppskattade lägen':payload.manual?'Egna tider · jämn fart':stops.length?'Registrerade tider · uppskattade lägen':'Sluttider · jämn fart';
   const table=document.querySelector('.times table');
   if(table){
     rows.forEach((r,i)=>table.tHead.rows[0].cells[i+1].textContent=r.display||r.name);

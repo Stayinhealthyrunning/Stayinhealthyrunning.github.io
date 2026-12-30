@@ -9,6 +9,11 @@ export function q(xs,f=.5) {
 }
 export const mean=a=>a.length?a.reduce((s,n)=>s+n,0)/a.length:null;
 export const rank=(t,values)=>t==null?null:1+values.filter(x=>x!=null&&x<t).length;
+export function rankIndex(values){
+  const index=new Map();
+  nums(values).forEach((value,i)=>{if(!index.has(value))index.set(value,i+1)});
+  return index;
+}
 export const fmt=(n,d=1)=>n==null||!Number.isFinite(n)?'–':n.toLocaleString('sv-SE',{maximumFractionDigits:d});
 export const tm=t=>Number.isFinite(t)?time(Math.round(t)):'–';
 export const pct=(n,total)=>total?fmt(n*100/total)+' %':'–';
@@ -35,7 +40,7 @@ export function edition(meta,snapshot,track) {
   const km=meta.km;
   if(snapshot.gate!==2||snapshot.rows.length!==n||snapshot.km!==km||snapshot.year!==year||snapshot.source!==meta.source||snapshot.stage!==meta.stage||snapshot.sha!==meta.sha||track&&track.id!==meta.route)throw Error(key);
   const measured=snapshot.rows.some(a=>a.slice(3).some(Boolean));
-  const names=measured?snapshot.stops.map((s,i)=>s+' · '+fmt(snapshot.distances[i],2)+' km'):[];
+  const names=measured?snapshot.stops.map((s,i)=>s+' · '+fmt(snapshot.distances[i],3)+' km'):[];
   const x=[0,...(measured?snapshot.distances:[]),km];
   if(names.length+2!==x.length||!x.every((d,i)=>!i||d>x[i-1]))throw Error('Kontrollordning');
   const stops=['Start',...names,'Mål'];
@@ -56,9 +61,13 @@ export function edition(meta,snapshot,track) {
   });
   const result={...meta,key,km,stops,x,measured,rows,track,clubs:snapshot.clubs,sha:snapshot.sha};
   const fin=finished(rows),times=fin.map(r=>r.t);
-  for(const r of rows) {
-    r.total=rank(r.t,times);
-    r.percent=r.t?100*times.filter(t=>t<=r.t).length/times.length:null;
+  // The sort order already contains all information about ties.
+  for(const r of rows){r.total=null;r.percent=null}
+  for(let i=0;i<fin.length;){
+    let j=i+1;
+    while(j<fin.length&&fin[j].t===fin[i].t)j++;
+    for(let k=i;k<j;k++){fin[k].total=i+1;fin[k].percent=100*j/fin.length}
+    i=j;
   }
   return {...result,fin,times,median:q(times)};
 }
@@ -77,9 +86,9 @@ function tabulate(e,sex) {
   const stations=e.x.map((km,i)=>{
     const passages=rows.filter(r=>r.pass[i]!=null);
     const all=passages.map(r=>r.pass[i]);
-    const reference=complete.map(r=>r.pass[i]);
+    
     const times=fin.map(r=>r.pass[i]).filter(Number.isFinite);
-    return {km,i,name:e.stops[i],all,reference,times,median:q(times),count:all.length,
+    return {km,i,name:e.stops[i],all,times,median:q(times),count:all.length,
       lastDNF:rows.filter(r=>r.status==='DNF'&&r.last===i).length};
   });
   const legs=stations.slice(1).map((to,i)=>{
@@ -87,9 +96,17 @@ function tabulate(e,sex) {
     const participants=fin.filter(r=>r.seg[i]).sort((a,b)=>a.seg[i]-b.seg[i]);
     const values=participants.map(r=>r.seg[i]);
     const retention=r=>100*(km/r.seg[i])/(e.km/r.t);
-    const gains=complete.map(r=>({r,gain:rank(r.pass[i],from.reference)-rank(r.pass[i+1],to.reference)}))
-      .sort((a,b)=>b.gain-a.gain);
-    return {from,to,km,i,participants,values,retention,gains,
+    // Compare the very same finishers at both ends. Ties share rank.
+    const positions=new Map();
+    const before=rankIndex(participants.map(r=>r.pass[i]));
+    const after=rankIndex(participants.map(r=>r.pass[i+1]));
+    const gains=i===0?[]:participants.map(r=>{
+      const start=before.get(r.pass[i]),end=after.get(r.pass[i+1]);
+      const row={r,start,end,gain:start-end};
+      positions.set(r,row);
+      return row;
+    }).sort((a,b)=>b.gain-a.gain);
+    return {from,to,km,i,participants,positions,values,retention,gains,
       median:q(values),iqr:q(values,.75)-q(values,.25),relative:q(participants.map(retention)),
       name:(i?from.name.split(' ·')[0]:'Start')+' – '+to.name.split(' ·')[0]};
   });

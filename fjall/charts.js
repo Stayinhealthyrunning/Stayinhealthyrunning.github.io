@@ -1,4 +1,4 @@
-import {fmt,tm,pace,rank,pct,q} from './field.js?v=fjall1';
+import {fmt,tm,pace,rank,pct,q} from './field.js?v=fjall2';
 export const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const row=(cells)=>'<tr>'+cells.map(c=>`<td>${c??'–'}</td>`).join('')+'</tr>';
 export const table=(headers,rows,cls='')=>`<div class="tableWrap" tabindex="0" role="region" aria-label="${esc(headers.join(' · '))}"><table class="${cls}"><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`;

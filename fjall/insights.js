@@ -1,6 +1,6 @@
-import {field,fmt,tm,pace,rank,pct,q,mean,signed,resultText} from './field.js?v=fjall1';
-import {plot,ticks,hint,sub,table,routePlot,esc,bar} from './charts.js?v=fjall1';
-import {btn,title,link,sexText,kpi} from './panels.js?v=fjall1';
+import {field,fmt,tm,pace,rankIndex,pct,q,mean,signed,resultText} from './field.js?v=fjall2';
+import {plot,ticks,hint,sub,table,routePlot,esc,bar} from './charts.js?v=fjall2';
+import {btn,title,link,sexText,kpi} from './panels.js?v=fjall2';
 
 const select=(id,label,pairs,chosen)=>`<label>${label}<select id="${id}">${pairs.map(([v,t])=>`<option value="${v}" ${chosen===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
 const pm=n=>n==null?'–':(n>0?'+':'')+n;
@@ -18,9 +18,10 @@ export function between(e,sex,start,end,sort='time'){
   const a=times(rows,start),b=times(rows,end);
   const values=rows.map((r,i)=>b[i]-a[i]);
   const med=rows.length>=minimum?q(values):null;
+  const left=rankIndex(a),right=rankIndex(b),places=rankIndex(values);
   const items=rows.map((r,i)=>{
-    const t=values[i],gain=start?rank(a[i],a)-rank(b[i],b):null;
-    return {r,t,km,gain,delta:med==null?null:t-med,index:100*(km/t)/(e.km/r.t),place:rank(t,values)};
+    const t=values[i],gain=start?left.get(a[i])-right.get(b[i]):null;
+    return {r,t,km,gain,delta:med==null?null:t-med,index:100*(km/t)/(e.km/r.t),place:places.get(t)};
   });
   const metric=sort==='gain'&&start?'gain':sort==='speed'?'index':'time';
   items.sort((a,b)=>(metric==='time'?0:b[metric]-a[metric])||a.t-b.t||a.r.t-b.r.t);
@@ -37,27 +38,29 @@ export function stretch(e,sex,from=0,to=e.x.length-1,metric='time',detail=false)
   const sprint=items.slice(0,detail?items.length:5);
   const map=!e.track?'':`<div class="route focusRoute">${routePlot(e.track,false,[e.x[from]/e.km,e.x[to]/e.km])}<span>GPX ${e.track?.year} · Ortofoto © Lantmäteriet</span></div>`;
   const controls=`<div class="controls">${select('intervalStart','Från',pick.slice(0,-1),from)}${select('intervalEnd','Till',pick.slice(from+1),to)}${select('intervalSort','Rangordna efter',filter,metric)}</div>`;
-  const rows=sprint.map(({r,t,gain,place,delta,index})=>[link(r),place,btn('watch',tm(t),r.id+':'+r.pass[from],'link'),pace(t,km),signed(delta),fmt(index)+' %',pm(gain),tm(r.t)]);
+  const rows=sprint.map(({r,t,gain,place,delta,index})=>[link(r),place,!e.track?tm(t):btn('watch',tm(t),r.id+':'+r.pass[from],'link'),pace(t,km),signed(delta),fmt(index)+' %',pm(gain),tm(r.t)]);
   const body=table(['Löpare','Sträckplats','Deltid','Tempo','Mot median','Fartindex','Vunna platser','Sluttid'],rows);
   const actions=(items.length>5?btn('expandInterval',detail?'Visa topp fem':'Visa alla '+items.length):'');
   return title('Välj en egen delsträcka','segments')+hint(sexText(sex)+' · '+e.label+' '+e.year+'. Välj två kontroller och se vilka som var snabbast mellan dem.')+
     `<div class="intervalGrid"><div>${controls}<div class="metrics">${kpi('Distans',fmt(km,2)+' km','Nominellt')}${kpi('I urvalet',items.length,'Fullföljande med båda tiderna')}${kpi('Median',tm(med),'Deltid')}${kpi('Tidsspridning',variety,'P75 minus P25')}</div></div>${map}</div>`+
-    hint('Rött visar vald del av referensspåret. Kontrollernas lägen är ungefärliga. Klicka på en deltid för att följa löparen från den första kontrollen.')+
+    (!e.track?'':hint('Rött visar vald del av referensspåret. Kontrollernas lägen är ungefärliga. Klicka på en deltid för att följa löparen från den första kontrollen.'))+
     (items.length?body+`<div class="actions">${actions}</div>`:hint('Inga målgångar har båda dessa tider i urvalet.'))+
     hint('Placeringarna räknas vid båda kontrollerna bland samma fullföljande. Vid start finns ingen inbördes placering. Fartindex 100 % motsvarar löparens egen snittfart.');
 }
 
 export const dimensions=['Starkast avslutning','Störst avancemang','Jämnast tempo','Bäst mot medianen','Snabbaste delsträcka'];
 export function exceptional(f,mode) {
-  const rows=f.complete;
-  const first=times(rows,1),last=rows.map(r=>r.t);
+  const rows=mode===0?f.legs.at(-1).participants:mode===1?f.fin.filter(r=>r.pass[1]!=null):f.complete;
+  if(mode===0)return rows.map(r=>{
+    const i=r.seg.length-1,leg=f.legs[i];
+    return {r,i,value:100*(1-(r.seg[i]/leg.km)/(r.t/leg.to.km))};
+  }).sort((a,b)=>b.value-a.value||a.r.t-b.r.t);
+  const first=rankIndex(times(rows,1)),last=rankIndex(rows.map(r=>r.t));
+  if(mode===1)return rows.map(r=>({r,i:r.seg.length-1,value:first.get(r.pass[1])-last.get(r.t)})).filter(item=>item.value>0).sort((a,b)=>b.value-a.value||a.r.t-b.r.t);
   return rows.map(r=>{
     const paces=f.legs.map(l=>r.seg[l.i]/l.km);
     const m=mean(paces),spread=100*Math.sqrt(mean(paces.map(x=>(x-m)**2)))/m;
-    const gain=rank(r.pass[1],first)-rank(r.t,last);
     let i=r.seg.length-1;
-    if(mode===0)return {r,i,value:100*(1-paces[i]/(r.t/f.legs.at(-1).to.km))};
-    if(mode===1)return gain>0?{r,i,value:gain}:null;
     if(mode===2)return {r,i,value:spread};
     if(mode===3){
       const perf=f.legs.map(l=>performance(r,l));
@@ -74,20 +77,20 @@ export function highlights(e,sex,mode=0){
   if(!e.measured)return '';
   const f=field(e,sex),results=exceptional(f,mode);
   const explanation=['Jämför tempot på slutsträckan med löparens snittempo i loppet. Positivt värde betyder att löparen tog mindre tid per kilometer på slutet.',
-   'Antal platser från första kontrollen till målet i gruppen med kompletta tider.',
+   'Antal platser från första kontrollen till målet bland fullföljande med tid vid första kontrollen.',
    'Variation i minuter per kilometer mellan delsträckorna, mätt som standardavvikelse delat med medeltempo. Lägst värde är jämnast.',
    'Varje löpares största procentuella tidsvinst mot medianen på en delsträcka med minst fem tider.',
    'Snabbaste tempo på en enskild delsträcka per löpare. Avståndet är nominellt.'][mode];
   const rows=results.slice(0,5).map(({r,i,value})=>[link(r),mode===1?'Första kontroll till mål':mode===2?'Hela loppet':f.legs[i].name,
     mode===1?pm(value):mode===2?fmt(value,2)+' %':mode===4?pace(value,1):signedPct(value),tm(r.t),
-    btn('watch','Följ i 3D',r.id+':'+(mode===1||mode===2?0:r.pass[i]),'link')]);
+    !e.track?'–':btn('watch','Följ i 3D',r.id+':'+(mode===1||mode===2?0:r.pass[i]),'link')]);
   const sort=select('highlightMode','Visa',dimensions.map((t,i)=>[i,t]),mode);
   return `<div class="sectionTop"><h2>Lopp som sticker ut</h2><div class="controls">${sort}</div></div>`+
-    hint(sexText(sex)+' · '+f.complete.length+' fullständiga tidsserier. '+explanation)+
+    hint(sexText(sex)+' · '+(mode===0?f.legs.at(-1).participants.length+' med tid på slutsträckan. ':mode===1?f.fin.filter(r=>r.pass[1]!=null).length+' med första tid och sluttid. ':f.complete.length+' fullständiga tidsserier. ')+explanation)+
     (rows.length?table(['Löpare','Sträcka',['Tempo mot eget snitt','Vunna platser','Tempospridning','Tid mot median','Tempo'][mode],'Sluttid','Uppspelning'],rows):hint(mode===1?'Inga registrerade avancemang i urvalet.':'För få jämförbara tider i urvalet.'))+
     `<div class="grid2">${['K','M'].map(s=>{
       const leg=field(e,s).legs.at(-1);
-      const rows=leg.participants.slice(0,5).map(r=>[link(r),btn('watch',tm(r.seg.at(-1)),r.id+':'+r.pass.at(-2),'link'),pace(r.seg.at(-1),leg.km),tm(r.t)]);
+      const rows=leg.participants.slice(0,5).map(r=>[link(r),!e.track?tm(r.seg.at(-1)):btn('watch',tm(r.seg.at(-1)),r.id+':'+r.pass.at(-2),'link'),pace(r.seg.at(-1),leg.km),tm(r.t)]);
       return sub('Snabbast på sista delsträckan · '+sexText(s).toLowerCase(),hint(leg.name+' · '+fmt(leg.km)+' km')+(rows.length?table(['Löpare','Deltid','Tempo','Sluttid'],rows):hint('Ingen komplett avslutning i klassen.')));
     }).join('')}</div>`;
 }

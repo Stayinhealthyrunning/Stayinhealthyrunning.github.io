@@ -12,6 +12,7 @@ const el=(tag,text)=>{
 
 export function bindEdition(race,tracks,params){
   for(const [key,event] of Object.entries(events)){
+    if(key!==race)continue;
     const a=el('a',event.name);
     a.href='/'+event.slug+'/';
     if(key===race)a.setAttribute('aria-current','page');
@@ -39,11 +40,6 @@ export function bindEdition(race,tracks,params){
   $('route').onchange=()=>change(courses.find(t=>t.id===$('route').value));
   $('routeLength').textContent=km(indexRoute(route.segments).length)+' enligt GPX';
   $('courseNote').textContent=route.source;
-  if(race==='uka'&&!params.has('analys')){
-    const link=el('a','Öppna UKA PAIN med resultat och kartduell');
-    link.href='/uka-pain-splits/?ar=2026&distans='+route.id.split('-')[2].replace('161','100mi');
-    $('courseNote').append(el('br',''),link);
-  }
   document.title=events[race].name+' · '+route.name+' | Loppanalys';
   return route;
 }

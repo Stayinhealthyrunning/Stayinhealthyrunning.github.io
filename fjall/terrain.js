@@ -1,6 +1,6 @@
-import {replayRows,field,rank,tm,signed,pace,fmt} from './field.js?v=fjall1';
-import {esc} from './charts.js?v=fjall1';
-import {personalInsights} from './personal.js?v=fjall1';
+import {replayRows,field,rank,tm,signed,pace,fmt} from './field.js?v=fjall2';
+import {esc} from './charts.js?v=fjall2';
+import {personalInsights} from './personal.js?v=fjall2';
 let openDialog;
 export function openTrack(edition,results,{index=0,at=0,duration=0,camera='flight',name='Kartduell',manual=null}={}){
   openDialog?.close();
@@ -8,7 +8,7 @@ export function openTrack(edition,results,{index=0,at=0,duration=0,camera='fligh
   const dialog=document.createElement('dialog');
   openDialog=dialog;
   dialog.setAttribute('aria-label',name+' i 3D');
-  dialog.innerHTML=`<div class="mapHeading"><div><strong>${esc(name)} · ${edition.label} · ${edition.year}</strong><div class="note">${edition.local?'Egna tider i webbläsaren':manual?'Egna sluttider, jämn fart':edition.measured?'Registrerade tider vid kontroller och mål':'Endast sluttider, jämn fart'} · Uppskattade lägen på GPX ${edition.track.year}</div></div><button autofocus>Stäng karta</button></div><div class="mapStage"><p role="status">Laddar referensspåret …</p></div>`;
+  dialog.innerHTML=`<div class="mapHeading"><div><strong>${esc(name)} · ${edition.label} · ${edition.year}</strong><div class="note">${edition.local?'Egna tider i webbläsaren':manual?'Egna sluttider, jämn fart':edition.measured?'Registrerade tider vid kontroller och mål':'Endast sluttider, jämn fart'} · Uppskattade lägen på GPX ${edition.track.year}${+edition.track.year!==+edition.year?' · annan banversion':''}</div></div><button autofocus>Stäng karta</button></div><div class="mapStage"><p role="status">Laddar referensspåret …</p></div>`;
   const stage=dialog.querySelector('.mapStage'),note=stage.firstElementChild,frame=document.createElement('iframe');
   frame.title='Fjällopp · 3D och synkroniserad höjdprofil';
   frame.hidden=true;
@@ -27,7 +27,7 @@ export function openTrack(edition,results,{index=0,at=0,duration=0,camera='fligh
     })};
   });
   const personal=!manual&&results.length===1?personalInsights(edition,results[0],group):null;
-  frame.ukaReview={personal,manual:!!manual,analysis,route:edition.track.id,hash:edition.track.profile.hash,rows:runners,
+  frame.ukaReview={personal,manual:!!manual,local:!!edition.local,analysis,route:edition.track.id,hash:edition.track.profile.hash,rows:runners,
     stops:edition.stops.map((s,i)=>[edition.x[i]/edition.km,s]),index,at,camera,duration,year:edition.year};
   function failed(){
     if(!dialog.open)return;

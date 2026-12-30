@@ -20,7 +20,7 @@ import {athlete,drawNumbers,finishFlag} from './runners.js';
 async function start(){
   const tracks=await (await fetch('spar.json')).json();
   const params=new URLSearchParams(location.search);
-  const page=$('analysis') ? await import('./analysis.js') : null;
+  const page=$('analysis') ? await import('./analysis.js?v=fjall2') : null;
   const id=params.get('spar'),selected=tracks.find(t=>t.id===id);
   if(!selected)throw Error('Välj en bana från loppets sida');
   $('analysis').dataset.race=selected.race;
@@ -79,7 +79,7 @@ async function start(){
   }
   let labels,identities,models,stops,standings,reviewFrame,updateInsights;
   const review=params.get('analys')==='1'&&window.frameElement?.ukaReview;
-  const integration=review?await import('../replay.js?v=skog1'):null;
+  const integration=review?await import('../replay.js?v=fjall2'):null;
   const analysis=page?.attachAnalysis(route,length,colors,seconds=>{
     $('time').value=seconds;
     $('time').oninput();
@@ -144,7 +144,7 @@ async function start(){
     $('follow').options.length=1;
     $('follow').add(new Option('Ledaren','leader'));
     data.forEach((_,i)=>$('follow').add(new Option(labels?.[i]||'Löpare '+(i+1),i)));
-    analysis?.results(data,identities,review?(review.manual?'Egna tider · jämn fart':'Registrerade tider · referensspår'):$('mode').textContent);
+    analysis?.results(data,identities,review?(review.local?'Egna tider · referensspår':review.manual?'Egna tider · jämn fart':'Registrerade tider · referensspår'):$('mode').textContent);
     reset();
   }
   let windows,requestedRadius,wider;

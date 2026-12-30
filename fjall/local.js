@@ -1,19 +1,24 @@
-import {openTrack} from './terrain.js?v=fjall1';
-import {routePlot,table} from './charts.js?v=fjall1';
-import {fmt,tm,pace} from './field.js?v=fjall1';
+import {openTrack} from './terrain.js?v=fjall2';
+import {routePlot,table} from './charts.js?v=fjall2';
+import {fmt,tm,pace} from './field.js?v=fjall2';
 import {seconds} from './metrics.js';
 const $=id=>document.getElementById(id);
 async function read(path){
- const r=await fetch('/fjall/'+path+'.json');
+ const r=await fetch('/fjall/'+path+'.json',{signal:globalThis.AbortSignal?.timeout?.(15000)});
  if(!r.ok)throw Error('Kartdata saknas');
  return r.json();
 }
 async function load(){
  const tracks=await read(document.body.dataset.area);
- await Promise.all(Object.values(tracks).map(async t=>{
-  t.profile=await read('terrain/profiles/'+t.id);
-  if(t.hash!==t.profile.hash)throw Error('Fel spår');
+ await Promise.all(Object.entries(tracks).map(async ([id,t])=>{
+  try{
+   const p=await read('terrain/profiles/'+id);
+   if(t.id!==id||t.race!==document.body.dataset.area||p.hash!==t.hash||p.step!==10||
+      p.dm.length!==Math.ceil(t.length/p.step)+1||!p.dm.every(Number.isFinite)||t.points.length!==1101)throw Error('Fel spår');
+   t.profile=p;
+  }catch{delete tracks[id]}
  }));
+ if(!Object.keys(tracks).length)throw Error('Inga spår');
  return tracks;
 }
 let pending;
@@ -30,7 +35,7 @@ function show(t){
  <details><summary>Höjd och skog längs spåret</summary>${table(['Km','Lägst','Högst','Stigning','Trädtäckt'],t.parts.map(([a,b,hi,lo,g,f])=>[km(a)+'–'+km(b),lo+' m',hi+' m',g+' m',f+' %']))}
  <p>Profilen har provtagits var tionde meter och jämnats ut för att beräkna stigning. Trädtäckning är en uppskattning från ESA WorldCover 2021 v200 (CC BY 4.0). Övrig mark kan även vara myr, vatten eller bebyggelse. Höjd och kartor © Lantmäteriet, Copernicus GLO-30 och © OpenStreetMaps bidragsgivare.</p></details>
  <h3>Spela upp egna tider</h3><p>Ange sluttid i timmar och minuter, exempelvis 5:30. Lägg till mellantider från start för att se tempoväxlingar och personliga insikter. Tiderna stannar i webbläsaren.</p>
- <form id="own"><div class="controls"><label>Din sluttid<input name="end" required placeholder="5:30"></label><label>Jämför med en sluttid<input name="other" placeholder="Valfritt"></label></div>
+ <form id="own" autocomplete="off"><div class="controls"><label>Din sluttid<input name="end" required placeholder="5:30"></label><label>Jämför med en sluttid<input name="other" placeholder="Valfritt"></label></div>
  <details><summary>Dina mellantider vid valfria punkter</summary><div class="controls">${stops.slice(1,-1).map((s,i)=>`<label>${s}<input name="p${i}" placeholder="h:mm:ss"></label>`).join('')}</div></details><button>Spela upp i 3D</button><p role="status" id="ownStatus"></p></form>`;
  $('own').onsubmit=ev=>{
   ev.preventDefault();
@@ -49,5 +54,10 @@ getTracks().then(tracks=>{
  const list=Object.values(tracks).sort((a,b)=>b.year-a.year||Math.abs(a.length-45000)-Math.abs(b.length-45000));
  $('geo').innerHTML='<label>Referensspår <select id="trackChoice">'+list.map(t=>'<option value="'+t.id+'">'+t.name+' · '+km(t.length)+' km</option>').join('')+'</select></label><div id="nature"></div>';
  $('trackChoice').onchange=ev=>show(tracks[ev.target.value]);
- show(list[0]);
+ const first=tracks[document.body.dataset.route]||list[0];
+ $('trackChoice').value=first.id;show(first);
+ document.addEventListener('bana',ev=>{
+   const next=tracks[ev.detail];
+   if(next&&$('trackChoice').value!==next.id){$('trackChoice').value=next.id;show(next)}
+ });
 }).catch(()=>{$('geo').textContent='Banan kunde inte läsas. Ladda om sidan.'});

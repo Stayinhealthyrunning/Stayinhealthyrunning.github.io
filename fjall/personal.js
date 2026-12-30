@@ -1,16 +1,16 @@
-import {pace,q,rank} from './field.js?v=review26';
+import {pace,q} from './field.js?v=fjall2';
 
 // Use timing distances, never the length of the reference GPX. Do not
 // interpolate missing splits or assign a placement to the mass start.
 export function personalInsights(e,r,group){
   const legs=[],cards=[];
   if(!r?.t||!e.measured)return cards;
-  const place=i=>rank(r.pass[i],group.stations[i].all);
+
   for(let i=0;i<e.x.length-1;i++){
     const a=r.pass[i],b=r.pass[i+1],km=e.x[i+1]-e.x[i];
     if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a||km<=0)continue;
     legs.push({i,a,b,s:(b-a)/km,label:e.stops[i]+' → '+e.stops[i+1],
-      gain:i?place(i)-place(i+1):0});
+      pos:group.legs[i].positions.get(r),gain:group.legs[i].positions.get(r)?.gain??0});
   }
   if(legs.length<2)return cards;
   function add(type,title,l,detail,time,label=l.label){
@@ -27,7 +27,7 @@ export function personalInsights(e,r,group){
     if(!l)continue;
     const change=(l.gain>0?'+':'−')+Math.abs(l.gain);
     add(l.gain>0?'gain':'loss',l.gain>0?'Största placeringslyftet':'Största placeringstappet',
-      l,'Totalplats '+place(l.i)+' → '+place(l.i+1)+' ('+change+')',l.b);
+      l,'Plats '+l.pos.start+' → '+l.pos.end+' ('+change+') bland '+group.legs[l.i].participants.length+' med båda tiderna',l.b);
   }
   if(legs.length>=3){
     const last=legs.at(-1),median=q(legs.map(l=>l.s));
