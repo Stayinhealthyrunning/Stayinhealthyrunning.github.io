@@ -6,3 +6,15 @@ body .hero h1{font-size:clamp(2rem,4vw,3.8rem);max-width:15ch;text-wrap:balance;
 body .heroImg{object-position:center 45%}
 #banor{margin:24px auto}#nature .gridCourse{margin:20px auto}#nature svg{max-height:300px}#own .controls{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}#own input{display:block;width:10em;max-width:100%}#own button{margin-top:12px}.localLink{color:var(--gold);font-weight:750}
 @media(max-width:700px){body .hero:before{background:linear-gradient(0deg,var(--forest),#09192994 68%,#09192942)}body .hero .intro{padding-top:95px}#trackChoice{max-width:100%}}
+.mountFacts,#mountPlan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0;align-items:end}
+.mountFacts>div{background:var(--mint);border-radius:12px;padding:12px 14px;min-width:0}
+.mountFacts strong,.mountFacts small{display:block}.mountFacts strong{font-size:clamp(1rem,1.8vw,1.4rem)}
+.mountPlot{width:100%;height:clamp(105px,15vw,180px);display:block}
+#mountKm{width:100%;margin:0;accent-color:var(--green);min-height:36px;padding:0}
+#mountReading{display:block;font-weight:650;margin-bottom:8px}
+.mountLegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem}
+.mountLegend b{color:var(--green)}.mountLegend span:before{content:'';display:inline-block;width:22px;border-top:2px dashed #64748b;vertical-align:middle;margin-right:6px}
+#mountPlan input,#mountPlan select{display:block;min-width:0;max-width:100%;width:100%;font-size:16px}
+#mountPlan label{min-width:0}.ownPlan{margin:18px 0}
+#mountBox,#mountOutput,#ownTable{min-width:0;max-width:100%}
+@media(max-width:850px){.mountFacts,#mountPlan{grid-template-columns:repeat(2,minmax(0,1fr))}.mountFacts>div:last-child,#mountPlan button{grid-column:1/-1}.mountFacts>div:last-child{display:flex;justify-content:space-between;align-items:center}#nature .actions{display:flex;flex-wrap:wrap}#nature .actions button{white-space:normal;max-width:100%}}

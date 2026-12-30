@@ -8,7 +8,7 @@ export async function binary(url,n){
 const cache=new Map();
 async function asset(url,json=false){
  if(!cache.has(url)){
-  const request=fetch(url).then(r=>{if(!r.ok)throw Error('Kartan kunde inte läsas');return json?r.json():r.blob()}).catch(err=>{cache.delete(url);throw err});
+  const request=fetch(url).then(r=>{if(!r.ok)throw Error('Kartan kunde inte läsas');return json?r.json():r.blob()}).catch(err=>{if(cache.get(url)===request)cache.delete(url);throw err});
   cache.set(url,request);
  }
  const entry=cache.get(url);cache.delete(url);cache.set(url,entry);

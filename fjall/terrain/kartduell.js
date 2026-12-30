@@ -6,7 +6,7 @@ import {terrainCamera,sweep,turn,groupFlightScale} from './flight.js';
 import {singleFile,numberRows,packScale,paintPositions} from './duel-markers.js';
 import {ahead,nextCell} from './duel-window.js';
 import {attachList} from './duel-list.js';
-import {loadWindow} from './terrain-window.js?v=mobile2';
+import {loadWindow} from './terrain-window.js?v=mobile3';
 import {createOrbit} from './orbit.js';
 import {drawSki} from './ski.js';
 import {clock,interpolate,simulate,timelines} from './duel-times.js';

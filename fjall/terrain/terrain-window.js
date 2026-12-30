@@ -39,7 +39,7 @@ export async function loadWindow(route,{illustration=false,compact=false}={}) {
   const {id,race,sha256}=route;
   const config={route:{id,race,sha256},bounds:m.bounds,size:m.size,
     map:relief.map,legacyHeight:relief.height,tile,ranges:m.canopy,canopy,omit:shore.omit,
-    mosaic:{base,sourceMeta,surface,pondList:shore.ponds,groundBoxes:ski.groundBoxes,
+    mosaic:{compact,base,sourceMeta,surface,pondList:shore.ponds,groundBoxes:ski.groundBoxes,
       tiles:m.tiles,factor:m.factor,illustration}};
   const shared={original,network:ski.network};
   const mobile=illustration&&race==='uka'&&ski.groundBoxes?.length===0&&compact;

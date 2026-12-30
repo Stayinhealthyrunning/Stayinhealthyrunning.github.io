@@ -46,7 +46,7 @@ export async function makeMosaic({size:[width,height],tile,mosaic},shared){
   }
 
   return async function draw({x0,y0,cells,count,side,factor}){
-    cacheLimit=Math.max(128,2*(count*count+2*count-1));
+    cacheLimit=mosaic.compact?2*(count*count+2*count-1):Math.max(128,2*(count*count+2*count-1));
     while(cache.size>cacheLimit)cache.delete(cache.keys().next().value);
     const [tiles,materials]=await Promise.all([false,true].map(layer=>
       Promise.all(cells.map(([x,y])=>bitmap(x,y,layer,factor)))));
