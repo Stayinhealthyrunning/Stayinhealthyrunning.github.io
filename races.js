@@ -148,6 +148,207 @@ export const races = [
     distances: ['100 miles'],
     years: []
   },
+{
+  "key": "sandsjobacka-trail",
+  "name": "Sandsjöbacka Trail",
+  "description": "Planera långpasset över hedarna. Jämför två sluttider och se när du behöver passera varje etapp.",
+  "url": "/sandsjobacka-trail-splits/",
+  "image": "/sandsjobacka-trail-splits/sommar.webp",
+  "imageAlt": "Illustration. Löpare bland blommande ljung och tallar i kvällssol",
+  "imagePosition": "center 75%",
+  "status": "Loppplan",
+  "available": true,
+  "terrain": "trail",
+  "distances": [
+    "31 km",
+    "60 km",
+    "96 km",
+    "185 km",
+    "15 km",
+    "30 km · kväll",
+    "30 km · dag",
+    "90 km",
+    "22 km",
+    "25 km",
+    "30 km",
+    "44 km",
+    "82 km"
+  ],
+  "years": [
+    2026,
+    2025,
+    2024,
+    2023,
+    2018,
+    2017
+  ]
+},
+{
+  "key": "ecotrail-stockholm",
+  "name": "EcoTrail Stockholm",
+  "description": "Från skogsstig till stad. Välj årgång och se hur tempot påverkas av dina pauser.",
+  "url": "/ecotrail-stockholm-splits/",
+  "image": "/ecotrail-stockholm-splits/sommar.webp",
+  "imageAlt": "Illustration. Löpare under sommargröna lövträd vid vattnet med Stockholms stadshus i bakgrunden",
+  "imagePosition": "center 75%",
+  "status": "Loppplan",
+  "available": true,
+  "terrain": "trail",
+  "distances": [
+    "16 km",
+    "33 km",
+    "45 km",
+    "80 km",
+    "32 km"
+  ],
+  "years": [
+    2026,
+    2025,
+    2024,
+    2023,
+    2022,
+    2021,
+    2019,
+    2018
+  ]
+},
+{
+  "key": "harno-trail",
+  "name": "Härnö Trail",
+  "description": "Planera tiden längs kusten. Följ två tidsscheman och stäm av en egen passage.",
+  "url": "/harno-trail-splits/",
+  "image": "/harno-trail-splits/sommar.webp",
+  "imageAlt": "Illustration. Löpare på solvarma kustklippor under en tall",
+  "imagePosition": "center 75%",
+  "status": "Loppplan",
+  "available": true,
+  "terrain": "trail",
+  "distances": [
+    "21 km",
+    "Trippel 40 km",
+    "17,8 km",
+    "20,8 km",
+    "22,2 km"
+  ],
+  "years": [
+    2026,
+    2025,
+    2024,
+    2023,
+    2022,
+    2021,
+    2020,
+    2019,
+    2018,
+    2017,
+    2016
+  ]
+},
+{
+  "key": "black-river-run",
+  "name": "Black River Run",
+  "description": "Räkna på varvtider, vilopauser och målgång efter midnatt. Du väljer själv antal varv.",
+  "url": "/black-river-run-splits/",
+  "image": "/black-river-run-splits/sommar.webp",
+  "imageAlt": "Illustration. Pannlampan lyser upp skogsstigen intill ån",
+  "imagePosition": "center 75%",
+  "status": "Loppplan",
+  "available": true,
+  "terrain": "trail",
+  "distances": [
+    "10 miles",
+    "20 miles",
+    "Instegsultra 48 km",
+    "50 miles",
+    "100 miles"
+  ],
+  "years": [
+    2026,
+    2025,
+    2024,
+    2023,
+    2022,
+    2021
+  ]
+},
+{
+  "key": "kullamannen",
+  "name": "Kullamannen",
+  "description": "Jämför distanserna på Kullahalvön och se vilken fart som krävs för din måltid.",
+  "url": "/kullamannen-splits/",
+  "image": "/kullamannen-splits/sommar.webp",
+  "imageAlt": "Illustration. Löpare högt över vågorna på Kullaberg vid solnedgången",
+  "imagePosition": "center 75%",
+  "status": "Loppplan",
+  "available": true,
+  "terrain": "trail",
+  "distances": [
+    "North Shore · 22 km",
+    "Seventh Seal · 53 km",
+    "Sprint Ultra · 108 km",
+    "Ultra 100 Miles · 168 km",
+    "Ultra 100 Miles · 173 km",
+    "Seventh Seal · 56,9 km",
+    "Sprint Ultra · 104 km",
+    "Ultra 100 Miles · 159,9 km",
+    "22 km",
+    "44 km",
+    "109 km",
+    "100 miles",
+    "66 km",
+    "Dödens Zon",
+    "45 km"
+  ],
+  "years": [
+    2026,
+    2025,
+    2024,
+    2019,
+    2017,
+    2016,
+    2015,
+    2013
+  ]
+},
+{
+  "key": "hoga-kusten-trail",
+  "name": "Höga Kusten Trail",
+  "description": "Planera din dag längs Höga Kusten. Jämför två tidsmål och följ din plan etapp för etapp.",
+  "url": "/hoga-kusten-trail-splits/",
+  "image": "/hoga-kusten-trail-splits/sommar.webp",
+  "imageAlt": "Illustration. Löpare på en klippa med utsikt över öar och skogklädda höjder",
+  "imagePosition": "center 75%",
+  "status": "Loppplan",
+  "available": true,
+  "terrain": "trail",
+  "distances": [
+    "18 km",
+    "28 km",
+    "32 km",
+    "45 km",
+    "17 km",
+    "15 km",
+    "26 km",
+    "25 km",
+    "43 km",
+    "23 km"
+  ],
+  "years": [
+    2026,
+    2025,
+    2024,
+    2023,
+    2022,
+    2021,
+    2020,
+    2019,
+    2018,
+    2017,
+    2016,
+    2015,
+    2014
+  ]
+},
   {
     key: 'future',
     name: 'Fler lopp på väg',
@@ -163,3 +364,4 @@ export const races = [
     years: []
   }
 ].filter(race => !race.hidden);
+
