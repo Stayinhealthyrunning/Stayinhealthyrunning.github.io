@@ -2,7 +2,7 @@ import {distanceDuel} from './split-replay.js?v=1';
 let referenceTracks={};
 import {resultsFor} from './provider.js';
 import {getTracks} from './local.js?v=idre26';
-import {lists,course} from './event.js?v=are26';
+import {lists,course} from './event.js?v=idre22b';
 import {seconds,time,compare} from './metrics.js';
 import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=fjall2';
 import {esc,table,hint,sub,bar} from './charts.js?v=fjall2';

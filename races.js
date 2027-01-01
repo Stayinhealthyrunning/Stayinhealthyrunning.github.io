@@ -50,7 +50,7 @@ export const races = [
 {
   "key": "idre",
   "name": "Idre Fjällmaraton",
-  "description": "Följ 18, 28 och 45 km på 2026 års officiella banor i 3D. Sök löpare och jämför resultat i 19 listor från 2018–2026.",
+  "description": "Följ 18, 28 och 45 km på 2026 års officiella banor i 3D. Sök löpare och jämför resultat i 20 listor från 2018–2026.",
   "distances": [
     "18 km",
     "28 km",
