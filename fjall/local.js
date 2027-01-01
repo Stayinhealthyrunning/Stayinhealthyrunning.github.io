@@ -5,7 +5,7 @@ import {inspect,legSummary} from './analysis-local.js';
 import {seconds} from './metrics.js';
 const $=id=>document.getElementById(id);
 async function read(path){
- const r=await fetch('/fjall/'+path+'.json',{signal:globalThis.AbortSignal?.timeout?.(15000)});
+ const r=await fetch('/fjall/'+path+'.json'+(path==='idre'?'?v=idre26':''),{signal:globalThis.AbortSignal?.timeout?.(15000)});
  if(!r.ok)throw Error('Kartdata saknas');
  return r.json();
 }
@@ -55,8 +55,8 @@ function show(t,tracks){
  };
 }
 getTracks().then(tracks=>{
- const list=Object.values(tracks).sort((a,b)=>b.year-a.year||Math.abs(a.length-45000)-Math.abs(b.length-45000));
- $('geo').innerHTML='<label>Referensspår <select id="trackChoice">'+list.map(t=>'<option value="'+t.id+'">'+t.name+' · '+km(t.length)+' km</option>').join('')+'</select></label><div id="nature"></div>';
+ const list=Object.values(tracks).sort((a,b)=>b.year-a.year||(a.official&&b.official?b.length-a.length:0)||Math.abs(a.length-45000)-Math.abs(b.length-45000));
+ $('geo').innerHTML='<label>Bana <select id="trackChoice">'+list.map(t=>'<option value="'+t.id+'">'+t.name+' · '+km(t.length)+' km</option>').join('')+'</select></label><div id="nature"></div>';
  $('trackChoice').onchange=ev=>show(tracks[ev.target.value],tracks);
  const first=tracks[document.body.dataset.route]||list[0];
  $('trackChoice').value=first.id;show(first,tracks);

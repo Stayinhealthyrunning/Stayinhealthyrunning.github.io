@@ -33,7 +33,7 @@ export function profile(e,r,saved,selected) {
        v&&values.length>=5?signed(v-median):'–',v&&r.t?fmt(retention(r))+' %':'–'];
   });
   const rel=f.legs.filter(l=>r.seg[l.i]&&l.values.length>=5).sort((a,b)=>r.seg[a.i]/a.median-r.seg[b.i]/b.median);
-  const best=rel[0];
+  const best=e.measured?rel[0]:null;
   const tag=r.t?'Sluttid':resultText[r.status];
   const notes=r.t?`${r.t===f.median?'Exakt på medianen':tm(Math.abs(r.t-f.median))+(r.t<f.median?' före':' efter')+' medianen'}. ${best?'Starkaste delsträckan mot fältets median var <b>'+best.name+'</b> ('+signed(r.seg[best.i]-best.median)+').':''}`:
     r.last>0?'Sista registrerade passering var '+e.stops[r.last]+' efter '+tm(r.pass[r.last])+'. Exakt plats för avbrottet är okänd.':r.status==='DNS'?'Ingen start registrerad.':'Inga registrerade mellantider för det här avbrottet.';
@@ -42,7 +42,7 @@ export function profile(e,r,saved,selected) {
   return `<div class="sectionTop"><div><div class="kicker">Löparanalys · ${r.label} · ${r.year}</div><h2 tabindex="-1" id="runnerTitle">${personName(r)} · ${sexText(r.sex)}</h2></div>
     <div class="line">${btn('shareProfile','Dela resultat',r.id)}${btn('save',saved.includes(r.id)?'★ Sparad':'☆ Spara',r.id)}${r.t?btn('pick',selected.includes(r)?'Ta bort ur jämförelsen':'Välj för jämförelse',r.id)+(e.track?btn('watch','Följ i 3D',r.id+':0','solid'):''):''}${btn('closeProfile','Stäng')}</div></div>
     <div class="metrics">${kpi(tag,tm(r.t),pace(r.t,e.km))}${kpi('Totalt',r.t?r.total+' / '+f.fin.length:'–','Beräknad placering')}${kpi('Klass',r.t?r.rank+' / '+group.fin.length:'–','Inom urvalet')}${kpi('Andel i mål',r.t?fmt(r.percent)+' %':'–','Vid samma tid eller tidigare')}</div>
-    <p class="insight">${notes}</p><p class="hint">Resultatkod ${r.code} · <a href="mailto:stefan.stebe3@gmail.com?subject=${encodeURIComponent(e.title+' – dölj eller rätta resultat '+r.year+' '+r.label+' '+r.code)}">Begär att få resultatet dolt eller rättat</a> · <a href="https://www.loppanalys.se/integritet/">Dina rättigheter</a></p>${graph}${r.t&&e.track&&!r.complete?hint('Minst en kontrolltid saknas. I uppspelningen fördelas tiden jämnt mellan de registrerade punkterna.'):''}
+    <p class="insight">${notes}</p><p class="hint">Resultatkod ${r.code} · <a href="mailto:stefan.stebe3@gmail.com?subject=${encodeURIComponent(e.title+' – dölj eller rätta resultat '+r.year+' '+r.label+' '+r.code)}">Begär att få resultatet dolt eller rättat</a> · <a href="https://www.loppanalys.se/integritet/">Dina rättigheter</a></p>${graph}${r.t&&e.measured&&e.track&&!r.complete?hint('Minst en kontrolltid saknas. I uppspelningen fördelas tiden jämnt mellan de registrerade punkterna.'):''}
     ${e.measured&&r.last>0?table(['Kontroll','Passering','Plats','Deltid','Tempo','Mot median','Fartindex'],legRows)+hint((r.t?(e.track?'Välj en passering för att gå till den i 3D. ':'')+'Fartindex 100 % motsvarar löparens egen snittfart.':'Placering gäller samtliga registrerade passeringar. Fartindex kräver målgång.')):''}`;
 }
 function comparePlots(e,a,b){
@@ -108,7 +108,7 @@ export function duelPanel(e,selected){
   const valid=selected.length>=1&&selected.every(r=>r.key===e.key);
   return `<div class="raceMap"><div>${title('Kartduell i 3D','map')}
     <p><b>${e.label} · ${e.year}</b> · Följ en till fem löpare i samma upplaga. ${e.measured?'Tiderna kommer från tidtagaren. Mellan registrerade passeringar uppskattas läget.':'Endast sluttider finns. Rörelsen visas med jämn fart.'}</p>
-    <p class="note">${+e.track.year!==e.year?'<strong>Annan banversion än resultatåret.</strong> ':''}Referensspår från ${e.track.year} · ${fmt(e.track.length/1000,2)} km enligt GPX. Kontrollerna placeras efter andel av loppet. Läget är uppskattat och kan avvika från tävlingsbanan.</p>
+    <p class="note">${+e.track.year!==e.year?'<strong>Annan banversion än resultatåret.</strong> ':''}${e.track.official&&e.year===2026?'Officiell bana':'Referensspår'} från ${e.track.year} · ${fmt(e.track.length/1000,2)} km enligt GPX. Kontrollerna placeras efter andel av loppet. Läget är uppskattat och kan avvika från tävlingsbanan.</p>
     <div class="legend">${selected.map((r,i)=>`<span>${badge(i)} ${personName(r)} · ${r.year}</span>`).join('')}</div>
     <div class="actions"><label>Kamera<select id="camera"><option value="flight">Helikopter</option><option value="chase">Följvy</option><option value="map">Kartföljning</option></select></label>
     <label>Uppspelning<select id="duration"><option value="0">30×</option>${[30,60,120,180].map(n=>`<option value="${n}">${n} sekunder</option>`).join('')}</select></label>

@@ -19,8 +19,12 @@ const radians=Math.PI/180;
 import {athlete,drawNumbers,finishFlag} from './runners.js';
 async function start(){
   const tracks=await (await fetch('spar.json')).json();
+  if(new URLSearchParams(location.search).get('spar')?.startsWith('idre-')){
+    const current=await fetch('idre-2026.json');
+    if(current.ok)tracks.unshift(...await current.json());
+  }
   const params=new URLSearchParams(location.search);
-  const page=$('analysis') ? await import('./analysis.js?v=fjall2') : null;
+  const page=$('analysis') ? await import('./analysis.js?v=idre26') : null;
   const id=params.get('spar'),selected=tracks.find(t=>t.id===id);
   if(!selected)throw Error('Välj en bana från loppets sida');
   $('analysis').dataset.race=selected.race;
@@ -144,7 +148,7 @@ async function start(){
     $('follow').options.length=1;
     $('follow').add(new Option('Ledaren','leader'));
     data.forEach((_,i)=>$('follow').add(new Option(labels?.[i]||'Löpare '+(i+1),i)));
-    analysis?.results(data,identities,review?(review.local?'Egna tider · referensspår':review.manual?'Egna tider · jämn fart':'Registrerade tider · referensspår'):$('mode').textContent);
+    analysis?.results(data,identities,review?(review.local?'Egna tider · referensspår':review.manual?'Egna tider · jämn fart':route.id.startsWith('idre-2026-')&&review.year==2026?'Registrerade tider · officiell GPX 2026':'Registrerade tider · referensspår'):$('mode').textContent);
     reset();
   }
   let windows,requestedRadius,wider;

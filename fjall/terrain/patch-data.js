@@ -1,4 +1,4 @@
-import {loadV68Elevation} from './v68-native-relief.js';
+import {loadV68Elevation} from './v68-native-relief.js?v=idre26';
 import {makeMosaic} from './mosaic.js';
 import {buildTreeBlocks} from './tree-culling.js';
 

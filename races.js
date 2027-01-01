@@ -47,7 +47,7 @@ export const races = [
 {
   "key": "idre",
   "name": "Idre Fjällmaraton",
-  "description": "19 granskade resultatlistor från 2018–2026, individuella analyser och 3D-referensspår för 45 km 2021 och 2024.",
+  "description": "Följ 18, 28 och 45 km på 2026 års officiella banor i 3D. Sök löpare och jämför resultat i 19 listor från 2018–2026.",
   "distances": [
     "18 km",
     "28 km",
@@ -372,5 +372,3 @@ export const races = [
     years: []
   }
 ].filter(race => !race.hidden);
-
-

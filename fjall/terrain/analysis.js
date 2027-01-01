@@ -1,4 +1,4 @@
-import {events,selectCourse,courseURL,editionTitle} from './race-courses.js';
+import {events,selectCourse,courseURL,editionTitle} from './race-courses.js?v=idre26';
 import {indexRoute} from './replay.js';
 import {clock,interpolate} from './duel-times.js';
 
@@ -139,7 +139,7 @@ export function attachAnalysis(route,length,colors,seek){
     const axis=el('div','');
     for(let i=0;i<=4;i++)axis.append(el('span',i===0?'Start':i===4?'Mål':km(i*length/4)));
     const note=coarse?'Copernicus GLO-30 · ytmodell, EGM2008 · förenklat höjdnät cirka 250 m.':
-      'Lantmäteriets markhöjdmodell · 1 m, RH2000 · prov var 10:e meter.';
+      profile.coarse?'Lantmäteriets markhöjdmodell · 1 m och 20 m översikt, RH2000 · prov var 10:e meter.':'Lantmäteriets markhöjdmodell · 1 m, RH2000 · prov var 10:e meter.';
     box.replaceChildren(title,graph,axis,el('small',note+' Dra i profilen för att spola. Vid gruppföljning visas ledaren.'));
     box.hidden=false;
     position(0);
@@ -151,4 +151,3 @@ export function attachAnalysis(route,length,colors,seek){
   });
   return {results,position};
 }
-

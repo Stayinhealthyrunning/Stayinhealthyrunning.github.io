@@ -78,7 +78,7 @@ export function courseDetail(e) {
     `<div class="gridCourse"><div class="route">${routePlot(track)}<span>GPX ${track.year} · Ortofoto © Lantmäteriet</span></div><div>
     <div class="metrics thin">${kpi('GPX-längd',fmt(track.length/1000,2)+' km') }${kpi('Höjdintervall',Math.round(Math.min(...dm)/10)+'–'+Math.round(Math.max(...dm)/10)+' m') }${kpi('Beräknad stigning','≈ '+fmt(track.summary[2],0)+' m')}</div>
     ${height(track)}<output id="altitude" class="readout"></output>
-    ${hint('Höjdmodellen har samplats var tionde meter. Stigningen beräknas ur en utjämnad profil. GPX-spåret är en referens och sträckningen kan skilja sig från valt tävlingsår.')}
+    ${hint('Höjdmodellen har samplats var tionde meter. Stigningen beräknas ur en utjämnad profil. '+(track.official&&e.year===2026?'Banlinjen följer arrangörens GPX för 2026.':'GPX-spåret är en referens och sträckningen kan skilja sig från valt tävlingsår.'))}
     <div class="line"><a href="#map-duel">Kartduell med egna val</a></div>
     </div></div>`;
 }

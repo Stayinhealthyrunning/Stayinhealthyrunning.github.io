@@ -1,13 +1,13 @@
 import {distanceDuel} from './split-replay.js?v=1';
 let referenceTracks={};
 import {resultsFor} from './provider.js';
-import {getTracks} from './local.js?v=fjall3';
-import {lists,course} from './event.js?v=fjall5';
+import {getTracks} from './local.js?v=idre26';
+import {lists,course} from './event.js?v=idre26';
 import {seconds,time,compare} from './metrics.js';
 import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=fjall2';
 import {esc,table,hint,sub,bar} from './charts.js?v=fjall2';
-import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,podiumButtons,duelPanel} from './panels.js?v=fjall2';
-import {overview,timeStatus,segmentLab,courseDetail,history as historyPanel} from './statistics.js?v=fjall2';
+import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,podiumButtons,duelPanel} from './panels.js?v=idre26';
+import {overview,timeStatus,segmentLab,courseDetail,history as historyPanel} from './statistics.js?v=idre26';
 import {stretch,highlights,classes,clubPanel,clubResults,savedPanel} from './insights.js?v=fjall2';
 let from=0,to=1,sortBy='time',expanded=false,highlightMode=0;
 const $=id=>document.getElementById(id);
@@ -174,7 +174,7 @@ function register(){
 }
 function method(){
  return title('Så fungerar analysen')+`<p>Vi visar ett filtrerat urval av vuxna från <a href="${source(active)}">EQ Timing</a>. Anonyma, spärrade och åldersmässigt osäkra poster ingår inte. Antal och placeringar gäller bara urvalet. Lika tid ger samma placering.</p>
- <p>Delsträckor kräver tider vid båda kontrollerna. På kartan uppskattas läget mellan tiderna efter andel av loppet. ${active.track?'Referensbanan från '+active.track.year:'En referensbana'} kan skilja sig från tävlingsbanan. Ingen löpares faktiska GPS-position visas.</p>
+ <p>Delsträckor kräver tider vid båda kontrollerna. På kartan uppskattas läget mellan tiderna efter andel av loppet. ${active.track?.official&&active.year===2026?'Banlinjen följer arrangörens GPX för 2026.':(active.track?'Referensbanan från '+active.track.year:'En referensbana')+' kan skilja sig från tävlingsbanan.'} Ingen löpares faktiska GPS-position visas.</p>
  <p>Sparade resultatkoder finns i webbläsaren. <a href="/integritet/">Integritet</a> · <a href="mailto:stefan.stebe3@gmail.com?subject=${encodeURIComponent(active.title)}">Dölj eller rätta mitt namn</a></p>${btn('forget','Ta bort sparade koder')}`;
 }
 function render(){
@@ -187,7 +187,7 @@ function render(){
   $('distances').innerHTML=editions.filter(o=>o.year===e.year).sort((a,b)=>b.family-a.family).map(o=>`<button data-action="openEdition" data-value="${o.key}" aria-pressed="${o===e}">${o.label}</button>`).join('');
   $('summaryContext').textContent=context(e);
   $('facts').innerHTML=facts(e);
-  $('qualifier').textContent=`${e.rows.length} resultatposter · ${e.rows.reduce((s,r)=>s+r.pass.slice(1,-1).filter(Boolean).length,0)} mellantider · EQ Timing · Vuxna i urvalet · ${e.track?'GPX '+e.track.year:document.body.dataset.area==='idre'?(e.family===45?'3D på valbart referensspår':'Uppspelning på distansskala'):'Karta saknas'}`;
+  $('qualifier').textContent=`${e.rows.length} resultatposter · ${e.rows.reduce((s,r)=>s+r.pass.slice(1,-1).filter(Boolean).length,0)} mellantider · EQ Timing · Vuxna i urvalet · ${e.track?.official&&e.year===2026?'Officiell GPX 2026':e.track?'GPX '+e.track.year:document.body.dataset.area==='idre'?(e.family===45?'3D på valbart referensspår':'Uppspelning på distansskala'):'Karta saknas'}`;
   const section=(id,t='',cls='box')=>`<section class="${cls}" id="${id}">${t}</section>`;
   $('sections').innerHTML=section('runner-finder',finder())+section('saved-races')+section('runner-analysis')+section('direct-comparison')+section('map-duel')+section('personal-plan',planPanel())+
     section('field-overview')+section('segments')+section('interval')+section('standouts')+section('class-analysis',classes(e))+
@@ -410,4 +410,3 @@ init().catch(err=>{
   console.error(err);$('sections').innerHTML='<div class="box" role="alert">Resultaten kunde inte läsas. <button id="retry">Ladda om</button></div><section id="map-duel"></section>';
   $('retry').onclick=()=>location.reload();
 });
-
