@@ -46,18 +46,18 @@ export const races = [
 },
 {
   "key": "idre",
-  "hidden": true,
   "name": "Idre Fjällmaraton",
-  "description": "Bananalys av Renens stig. Spela upp egna tider i 3D och jämför höjd och skog längs två banversioner. Personresultat saknas ännu.",
+  "description": "Analysera Idre Fjällmaraton 2026 med sökbara resultat, registrerade mellantider och individuella insikter. Utforska äldre banreferenser separat.",
   "distances": [
+    "18 km",
+    "28 km",
     "45 km"
   ],
   "years": [
-    2021,
-    2024
+    2026
   ],
   "terrain": "trail",
-  "status": "Bananalys",
+  "status": "Resultat 2026",
   "available": true,
   "url": "/idre-fjallmaraton-splits/",
   "image": "/fjall/idre.webp",
@@ -364,4 +364,5 @@ export const races = [
     years: []
   }
 ].filter(race => !race.hidden);
+
 
