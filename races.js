@@ -23,18 +23,21 @@ export const races = [
 },
 {
   "key": "are",
-  "hidden": true,
   "name": "Fjällmaraton Årefjällen",
-  "description": "Analysera resultat från 2018–2020. Utforska fem referensbanor i 3D från 2022, 2023 och 2026.",
+  "description": "Jämför 27, 45 och 100 km från 2024–2026 i 3D. Utforska även resultat från 2018–2020.",
   "distances": [
     "27 km",
     "43 km",
+    "45 km",
     "100 km"
   ],
   "years": [
     2018,
     2019,
-    2020
+    2020,
+    2024,
+    2025,
+    2026
   ],
   "terrain": "trail",
   "status": "Tillgänglig",
