@@ -47,17 +47,25 @@ export const races = [
 {
   "key": "idre",
   "name": "Idre Fjällmaraton",
-  "description": "Analysera Idre Fjällmaraton 2026 med sökbara resultat, registrerade mellantider och individuella insikter. Utforska äldre banreferenser separat.",
+  "description": "19 granskade resultatlistor från 2018–2026, individuella analyser och 3D-referensspår för 45 km 2021 och 2024.",
   "distances": [
     "18 km",
     "28 km",
-    "45 km"
+    "45 km",
+    "84 km"
   ],
   "years": [
+    2018,
+    2019,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
     2026
   ],
   "terrain": "trail",
-  "status": "Resultat 2026",
+  "status": "Resultat 2018–2026",
   "available": true,
   "url": "/idre-fjallmaraton-splits/",
   "image": "/fjall/idre.webp",

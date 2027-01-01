@@ -1,6 +1,6 @@
 import {resultsFor} from './provider.js';
 import {getTracks} from './local.js?v=fjall3';
-import {lists,course} from './event.js?v=fjall4';
+import {lists,course} from './event.js?v=fjall5';
 import {seconds,time,compare} from './metrics.js';
 import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=fjall2';
 import {esc,table,hint,sub,bar} from './charts.js?v=fjall2';
