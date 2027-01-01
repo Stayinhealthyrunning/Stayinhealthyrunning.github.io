@@ -1,8 +1,9 @@
-import {distanceDuel} from './split-replay.js?v=1';
+import {distanceDuel} from './split-replay.js?v=trail1';
 let referenceTracks={};
 import {resultsFor} from './provider.js';
-import {getTracks} from './local.js?v=idre26';
-import {lists,course} from './event.js?v=idre22b';
+const trail=['sand','eco'].includes(document.body.dataset.area);
+const getTracks=async()=>trail?{}:(await import('./local.js?v=idre26')).getTracks();
+import {lists,course} from './event.js?v=trail1';
 import {seconds,time,compare} from './metrics.js';
 import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=fjall2';
 import {esc,table,hint,sub,bar} from './charts.js?v=fjall2';
@@ -94,7 +95,7 @@ function search(){
   $('hits').innerHTML=searchContent(results.slice(0,5),chosen,saved)+(results.length>5?btn('allHits','Visa alla träffar i resultatdatabasen','','link'):'');
   document.querySelectorAll('.star').forEach(b=>b.setAttribute('aria-label',(saved.includes(b.dataset.value)?'Ta bort sparad ':'Spara ')+displayName(byId.get(b.dataset.value))));
   $('quick').innerHTML=`<div class="pickSummary">${chosen.length?chosen.map(r=>`<div class="between"><b>${link(r)} · ${r.year}</b><span>${tm(r.t)}</span>${btn('pick','×',r.id,'remove')}</div>`).join(''):hint('Välj målgångar från resultatlistan.')}</div>
-    <div class="actions">${chosen.length>=2?btn('jump','Jämför','direct-comparison','solid'):''}${!events[chosen[0]?.key]?.track?(document.body.dataset.area==='idre'&&chosen.length&&chosen.every(r=>r.key===chosen[0].key)?btn('jump','Följ loppet','map-duel','solid'):''):chosen.length===1?btn('duel','Följ i 3D','','solid'):chosen.length>=2&&chosen.every(r=>r.key===chosen[0].key)?btn('duel','Kartduell i 3D','','solid'):''}${chosen.length?btn('clear','Rensa','','link'):''}</div>${podiumButtons(active)}`;
+    <div class="actions">${chosen.length>=2?btn('jump','Jämför','direct-comparison','solid'):''}${!events[chosen[0]?.key]?.track?((trail||document.body.dataset.area==='idre')&&chosen.length&&chosen.every(r=>r.key===chosen[0].key)?btn('jump','Följ loppet','map-duel','solid'):''):chosen.length===1?btn('duel','Följ i 3D','','solid'):chosen.length>=2&&chosen.every(r=>r.key===chosen[0].key)?btn('duel','Kartduell i 3D','','solid'):''}${chosen.length?btn('clear','Rensa','','link'):''}</div>${podiumButtons(active)}`;
   document.querySelectorAll('.remove').forEach(b=>b.setAttribute('aria-label', 'Ta bort '+displayName(byId.get(b.dataset.value))+' från jämförelsen' ));
 }
 function updatePicks(){
@@ -107,7 +108,7 @@ function updatePicks(){
   const ownTimes=$('direct-comparison').querySelector('.manual');if(ownTimes)ownTimes.dataset.edition=active.key;
   const camera=$('camera')?.value,duration=$('duration')?.value;
   const mapEvent=chosen.length>=1&&chosen.every(r=>r.key===chosen[0].key)?events[chosen[0].key]:active;
-  if(document.body.dataset.area==='idre'&&!mapEvent.track)distanceDuel($('map-duel'),mapEvent,chosen,referenceTracks);
+  if((trail||document.body.dataset.area==='idre')&&!mapEvent.track)distanceDuel($('map-duel'),mapEvent,chosen,referenceTracks);
   else $('map-duel').innerHTML=duelPanel(mapEvent,chosen);
   const own=saved.map(id=>byId.get(id)).filter(r=>r&&r.family===active.family);
   $('saved-races').hidden=!own.length;
@@ -174,7 +175,7 @@ function register(){
     `<div class="actions">${registerPage?btn('page','Föregående',-1):''}${registerPage+1<pages?btn('page','Nästa',1):''}<a href="#direct-comparison">Till jämförelse (${chosen.length})</a></div>`;
 }
 function method(){
- return title('Så fungerar analysen')+`<p>Vi visar ett filtrerat urval av vuxna från <a href="${source(active)}">${provider(active)}</a>. Anonyma, spärrade och åldersmässigt osäkra poster ingår inte. Antal och placeringar gäller bara urvalet. Lika tid ger samma placering.</p>
+ return title('Så fungerar analysen')+`<p>Vi visar ett filtrerat urval av vuxna från <a href="${source(active)}">${provider(active)}</a>. Anonyma, spärrade och åldersmässigt osäkra poster ingår inte. Antal och placeringar gäller bara urvalet. Lika tid ger samma placering. ${trail?'Tider jämförs i hela sekunder, utan tiondelar.':''}</p>
  <p>Delsträckor kräver tider vid båda kontrollerna. På kartan uppskattas läget mellan tiderna efter andel av loppet. ${active.track?.official&&active.year===2026?'Banlinjen följer arrangörens GPX för 2026.':(active.track?'Referensbanan från '+active.track.year:'En referensbana')+' kan skilja sig från tävlingsbanan.'} Ingen löpares faktiska GPS-position visas.</p>
  <p>Sparade resultatkoder finns i webbläsaren. <a href="/integritet/">Integritet</a> · <a href="mailto:stefan.stebe3@gmail.com?subject=${encodeURIComponent(active.title)}">Dölj eller rätta mitt namn</a></p>${btn('forget','Ta bort sparade koder')}`;
 }
@@ -188,7 +189,7 @@ function render(){
   $('distances').innerHTML=editions.filter(o=>o.year===e.year).sort((a,b)=>b.family-a.family).map(o=>`<button data-action="openEdition" data-value="${o.key}" aria-pressed="${o===e}">${o.label}</button>`).join('');
   $('summaryContext').textContent=context(e);
   $('facts').innerHTML=facts(e);
-  $('qualifier').textContent=`${e.rows.length} resultatposter · ${e.rows.reduce((s,r)=>s+r.pass.slice(1,-1).filter(Boolean).length,0)} mellantider · ${provider(e)}${e.provider==='rr'?(e.timing==='chip'?' · nettotid':' · bruttotid'):''} · Vuxna i urvalet · ${e.track?.official&&e.year===2026?'Officiell GPX 2026':e.track?'GPX '+e.track.year:document.body.dataset.area==='idre'?(e.family===45?'3D på valbart referensspår':'Uppspelning på distansskala'):'Karta saknas'}`;
+  $('qualifier').textContent=`${e.rows.length} resultatposter · ${e.rows.reduce((s,r)=>s+r.pass.slice(1,-1).filter(Boolean).length,0)} mellantider · ${provider(e)}${e.provider==='rr'?(e.timing==='chip'?' · nettotid':' · bruttotid'):''} · Vuxna i urvalet · ${e.track?.official&&e.year===2026?'Officiell GPX 2026':e.track?'GPX '+e.track.year:document.body.dataset.area==='idre'?(e.family===45?'3D på valbart referensspår':'Uppspelning på distansskala'):trail?'Uppspelning efter distans':'Karta saknas'}`;
   const section=(id,t='',cls='box')=>`<section class="${cls}" id="${id}">${t}</section>`;
   $('sections').innerHTML=section('runner-finder',finder())+section('saved-races')+section('runner-analysis')+section('direct-comparison')+section('map-duel')+section('personal-plan',planPanel())+
     section('field-overview')+section('segments')+section('interval')+section('standouts')+section('class-analysis',classes(e))+
@@ -253,7 +254,7 @@ function showInfo(id){
     median:['Mediantider','Den mittersta tiden i varje sorterad grupp. Vid jämnt antal används medelvärdet av mittparet. K och M är tidtagarens klasser.'],
     fastest:['Snabbaste tider','Kortaste registrerade måltid totalt och per tävlingsklass.'],
     search:['Sök löpare','Sök på namn, resultatkod, sluttid eller exempelvis ”plats 5”. Du kan välja alla år för en distans. Samma namn kan tillhöra olika personer. Varje resultat visas för sig.'],
-    duel:['Direktjämförelse','De två första valen jämförs på gemensamma kontroller. Luckan är första löparens tid minus den andras. Välj en passering för att öppna den i 3D.'],
+    duel:['Direktjämförelse','De två första valen jämförs på gemensamma kontroller. Luckan är första löparens tid minus den andras. Med en tillgänglig 3D-bana kan du öppna en passering i kartan.'],
     map:['Kartduell','Positionen beräknas mellan två kända passeringar på referensspåret. Klicka på tiderna eller dra i höjdprofilen. Vid gruppföljning styr den främsta löparen tidsvalet.'],
     segments:['Delsträckor','Varje deltid är skillnaden mellan två intilliggande mätpunkter för samma löpare. Placeringar jämförs inom den grupp som har hela tidsserien.'],
     planning:['Loppplan','Medianen av varje sträckas andel av löparens sluttid normaliseras till din löptid. Om referensgruppen är för liten används jämn fart.'],
