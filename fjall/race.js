@@ -1,3 +1,5 @@
+import {distanceDuel} from './split-replay.js?v=1';
+let referenceTracks={};
 import {resultsFor} from './provider.js';
 import {getTracks} from './local.js?v=fjall3';
 import {lists,course} from './event.js?v=fjall5';
@@ -91,7 +93,7 @@ function search(){
   $('hits').innerHTML=searchContent(results.slice(0,5),chosen,saved)+(results.length>5?btn('allHits','Visa alla träffar i resultatdatabasen','','link'):'');
   document.querySelectorAll('.star').forEach(b=>b.setAttribute('aria-label',(saved.includes(b.dataset.value)?'Ta bort sparad ':'Spara ')+displayName(byId.get(b.dataset.value))));
   $('quick').innerHTML=`<div class="pickSummary">${chosen.length?chosen.map(r=>`<div class="between"><b>${link(r)} · ${r.year}</b><span>${tm(r.t)}</span>${btn('pick','×',r.id,'remove')}</div>`).join(''):hint('Välj målgångar från resultatlistan.')}</div>
-    <div class="actions">${chosen.length>=2?btn('jump','Jämför','direct-comparison','solid'):''}${!events[chosen[0]?.key]?.track?'':chosen.length===1?btn('duel','Följ i 3D','','solid'):chosen.length>=2&&chosen.every(r=>r.key===chosen[0].key)?btn('duel','Kartduell i 3D','','solid'):''}${chosen.length?btn('clear','Rensa','','link'):''}</div>${podiumButtons(active)}`;
+    <div class="actions">${chosen.length>=2?btn('jump','Jämför','direct-comparison','solid'):''}${!events[chosen[0]?.key]?.track?(document.body.dataset.area==='idre'&&chosen.length&&chosen.every(r=>r.key===chosen[0].key)?btn('jump','Följ loppet','map-duel','solid'):''):chosen.length===1?btn('duel','Följ i 3D','','solid'):chosen.length>=2&&chosen.every(r=>r.key===chosen[0].key)?btn('duel','Kartduell i 3D','','solid'):''}${chosen.length?btn('clear','Rensa','','link'):''}</div>${podiumButtons(active)}`;
   document.querySelectorAll('.remove').forEach(b=>b.setAttribute('aria-label', 'Ta bort '+displayName(byId.get(b.dataset.value))+' från jämförelsen' ));
 }
 function updatePicks(){
@@ -104,7 +106,8 @@ function updatePicks(){
   const ownTimes=$('direct-comparison').querySelector('.manual');if(ownTimes)ownTimes.dataset.edition=active.key;
   const camera=$('camera')?.value,duration=$('duration')?.value;
   const mapEvent=chosen.length>=1&&chosen.every(r=>r.key===chosen[0].key)?events[chosen[0].key]:active;
-  $('map-duel').innerHTML=duelPanel(mapEvent,chosen);
+  if(document.body.dataset.area==='idre'&&!mapEvent.track)distanceDuel($('map-duel'),mapEvent,chosen,referenceTracks);
+  else $('map-duel').innerHTML=duelPanel(mapEvent,chosen);
   const own=saved.map(id=>byId.get(id)).filter(r=>r&&r.family===active.family);
   $('saved-races').hidden=!own.length;
   $('saved-races').innerHTML=savedPanel(own,chosen);
@@ -184,13 +187,13 @@ function render(){
   $('distances').innerHTML=editions.filter(o=>o.year===e.year).sort((a,b)=>b.family-a.family).map(o=>`<button data-action="openEdition" data-value="${o.key}" aria-pressed="${o===e}">${o.label}</button>`).join('');
   $('summaryContext').textContent=context(e);
   $('facts').innerHTML=facts(e);
-  $('qualifier').textContent=`${e.rows.length} resultatposter · ${e.rows.reduce((s,r)=>s+r.pass.slice(1,-1).filter(Boolean).length,0)} mellantider · EQ Timing · Vuxna i urvalet · ${e.track?'GPX '+e.track.year:'Karta saknas'}`;
+  $('qualifier').textContent=`${e.rows.length} resultatposter · ${e.rows.reduce((s,r)=>s+r.pass.slice(1,-1).filter(Boolean).length,0)} mellantider · EQ Timing · Vuxna i urvalet · ${e.track?'GPX '+e.track.year:document.body.dataset.area==='idre'?(e.family===45?'3D på valbart referensspår':'Uppspelning på distansskala'):'Karta saknas'}`;
   const section=(id,t='',cls='box')=>`<section class="${cls}" id="${id}">${t}</section>`;
   $('sections').innerHTML=section('runner-finder',finder())+section('saved-races')+section('runner-analysis')+section('direct-comparison')+section('map-duel')+section('personal-plan',planPanel())+
     section('field-overview')+section('segments')+section('interval')+section('standouts')+section('class-analysis',classes(e))+
     (e.clubs.length?section('club-analysis',clubPanel(e)):'')+section('course',courseDetail(e))+section('course-history')+section('results-database',registerPanel())+section('methodology',method());
   $('goToSection').innerHTML=options([
-    ['','Gå till analys …'],['runner-finder','Sök löpare'],['direct-comparison','Direktjämförelse'],['map-duel','Kartduell i 3D'],['personal-plan','Personlig loppplan'],
+    ['','Gå till analys …'],['runner-finder','Sök löpare'],['direct-comparison','Direktjämförelse'],['map-duel',e.track?'Kartduell i 3D':'Följ loppet'],['personal-plan','Personlig loppplan'],
     ['field-overview','Statistik och placeringar'],['segments','Delsträckelabbet'],['interval','Egen delsträcka'],['standouts','Lopp som sticker ut'],
     ['class-analysis','Klasser och fart'],...(e.clubs.length?[['club-analysis',e.clubs.length===1?'Klubbstatistik':'Klubbjämförelse']]:[]),['course','Bana och höjdprofil'],
     ['course-history','Historik'],['results-database','Resultatdatabas'],['methodology','Källor och metod']
@@ -333,7 +336,7 @@ function action(type,value,b){
   }
   updatePicks();writeState(!!anchor,anchor||location.hash);
   if(anchor)scroll(anchor);
-  if(type==='podium')openMap(chosen);
+  if(type==='podium'&&events[chosen[0].key].track)openMap(chosen);
   if(type==='pick'||type==='save'){
     const next=[...document.querySelectorAll('[data-action="'+type+'"]')].find(el=>el.dataset.value===value);
     next?.focus({preventScroll:true});
@@ -391,6 +394,7 @@ function wire(){
 async function init(){
 
   const [results,tracks]=await Promise.all([resultsFor(requested(),lists),getTracks().catch(()=>({}))]);
+  referenceTracks=tracks;
   editions=lists.map(m=>{
     const key=m.year+'-'+m.family;
     if(results[key])return edition(m,results[key],tracks[m.route]);
