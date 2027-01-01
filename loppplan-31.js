@@ -65,12 +65,20 @@ function insights(){
  out.textContent=''
  if(!v&&!raw)return
  if(!/^\d+(\.\d+)?$/.test(raw)||x<=0||x>c.km+0.005||!/^\d{1,3}:[0-5]\d(:[0-5]\d)?$/.test(v)){out.textContent='Ange en sträcka längs banan och en giltig tid.';return}
- if(Math.abs(x-c.km)<=0.005)x=c.km
+ // Match the three decimals shown in the passage table before counting stops.
+ let checkpoint=plans[0].find(q=>q.x>0&&Number(q.x.toFixed(3))===x)
+ if(checkpoint)x=checkpoint.x
+ else if(Math.abs(x-c.km)<=0.005)x=c.km
  let parts=v.split(':').map(Number),s=parts[0]*3600+parts[1]*60+(parts[2]||0)
  if(!s){out.textContent='Tiden måste vara större än noll.';return}
- let a=plans[0],j=a.findIndex(q=>q.x>=x),u=a[j-1],w=a[j],expected=Math.round(u.leave+(w.arrival-u.leave)*(x-u.x)/(w.x-u.x)),delta=s-expected
+ function comparison(plan,label){
+  let j=plan.findIndex(q=>q.x>=x),u=plan[j-1],w=plan[j]
+  let delta=s-Math.round(u.leave+(w.arrival-u.leave)*(x-u.x)/(w.x-u.x))
+  return (delta===0?'Du följer ':time(Math.abs(delta))+(delta>0?' efter ':' före '))+'plan '+label+'.'
+ }
+ let a=plans[0]
  let remaining=a.at(-1).arrival-s,rest=a.filter(q=>q.x>=x).reduce((sum,q)=>sum+q.leave-q.arrival,0)
- out.textContent=(delta===0?'Du följer plan A.':time(Math.abs(delta))+(delta>0?' efter':' före')+' plan A.')+' Ditt snitt inklusive pauser är '+time(Math.round(s/x)).replace(/^00:/,'')+' per km. '+(x===c.km?'Du är i mål.':remaining<=rest?'Måltiden kan inte nås med återstående pauser.':'För att nå målet behöver du hålla '+time(Math.round((remaining-rest)/(c.km-x))).replace(/^00:/,'')+' per km i rörelse under återstående '+fmt(c.km-x,2)+' km med '+rest/60+' min planerad paus.')
+ out.textContent=comparison(a,'A')+' '+comparison(plans[1],'B')+' Ditt snitt inklusive pauser är '+time(Math.round(s/x)).replace(/^00:/,'')+' per km. '+(x===c.km?'Du är i mål.':remaining<=rest?'Måltiden i plan A kan inte nås med återstående pauser.':'För att nå målet enligt plan A behöver du hålla '+time(Math.round((remaining-rest)/(c.km-x))).replace(/^00:/,'')+' per km i rörelse under återstående '+fmt(c.km-x,2)+' km med '+rest/60+' min planerad paus.')
 }
 $('km').oninput=$('elapsed').oninput=insights
 $('reset').onclick=()=>{$('km').value=$('elapsed').value='';insights()}
