@@ -17,7 +17,7 @@ export function drawCourse(box,e,colors,n){
  const lines=segments.map((i,k)=>'M'+p.slice(i,segments[k+1]??p.length).map(v=>at(v).map(Math.round).join(',')).join(' L')).join(' ');
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('viewBox','0 0 1000 620');
- svg.style='width:100%;max-height:58vh;background:#eff4ed;border-radius:16px';
+ svg.style='width:100%;display:block;height:auto;stroke:none;fill:#173b33;max-height:58vh;background:#eff4ed;border-radius:16px';
  svg.setAttribute('aria-label','Referensbana '+ref.label+' med uppskattade löparpositioner');
  svg.innerHTML='<path fill="none" stroke="#226450" stroke-linejoin="round" stroke-width="6" d="'+lines+'"/><text x="35" y="58" font-size="32">↑ N</text>';
  box.querySelector('.actions').after(svg);
