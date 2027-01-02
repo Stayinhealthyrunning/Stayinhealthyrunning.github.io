@@ -1,0 +1,1 @@
+export const zoneEditions=[{"year": 2016, "km": null, "stage": 2016990, "source": 2016, "sha": "834a8e61517578c363a3f1ac81258f275971220f2e2aaa9d66c3ac6d7a6bfac9", "rows": 640, "family": 990}, {"year": 2015, "km": null, "stage": 2015990, "source": 2015, "sha": "459e97eba9d84358660d19d5f5ed7167c01a2f47cd6882f02ff4270cf54f68fd", "rows": 313, "family": 990}];

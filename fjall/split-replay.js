@@ -1,7 +1,7 @@
-import {reference,drawCourse} from './route2.js';
-import {replayRows,tm,fmt,podium} from './field.js?v=fjall2';
+import {reference,drawCourse} from './route2.js?v=trail7';
+import {replayRows,tm,fmt,podium} from './field.js?v=trail7';
 import {esc,badge} from './charts.js?v=fjall2';
-import {btn} from './panels.js?v=fjall2';
+import {btn} from './panels.js?v=trail7';
 import {openTrack} from './terrain.js?v=fjall2';
 
 // A distance scale remains usable without an authenticated route for this edition.
@@ -9,13 +9,15 @@ export function distanceDuel(box,e,selected,tracks){
   const valid=selected.length>0&&selected.every(r=>r.key===e.key);
   const runners=valid?replayRows(e,selected):[];
   const colors=['#ba4329','#186a9e','#008367','#c15a13','#6251bc'];
-  const controls=[['M','herrar'],['K','damer']].map(([sex,label])=>
+  const controls=(e.openClass?[['all','totalt']]:[['M','herrar'],['K','damer']]).map(([sex,label])=>
     podium(e,sex).length===3?btn('podium','Topp 3 '+label,e.key+':'+sex,'solid'):'').join('');
   const ref=reference(e);
+  const laps=document.body.dataset.area==='black'?e.family/10:0;
   const refs=e.family===45?Object.values(tracks).filter(t=>t.race==='idre'&&t.id.startsWith('idre-renens-stig-'))
     .sort((a,b)=>Math.abs(+a.year-e.year)-Math.abs(+b.year-e.year)):[];
   box.innerHTML=`<div class="sectionTop"><h2>Följ loppet · ${e.label} · ${e.year}</h2></div>
-    <p>${ref?'Referensbana '+ref.label+' från '+ref.year+' · '+fmt(ref.km,2)+' km. Markörerna följer andelen av distansen. Sträckningen kan skilja sig från tävlingsåret.':'Verifierad banlinje saknas för den här upplagan. Följ löparna längs distansskalan.'} ${e.measured?'Vi använder registrerade passeringar och sluttider.':'Uppspelningen bygger på sluttider.'} Mellan mätpunkterna uppskattas läget med jämn fart.</p>
+    <p>${ref?'Referensbana '+ref.label+' · '+ref.year+' · '+fmt(ref.km,2)+' km. Markörerna följer andelen av distansen. Sträckningen kan skilja sig från tävlingsåret.':'Verifierad banlinje saknas för den här upplagan. Följ löparna längs distansskalan.'} ${e.measured?'Vi använder registrerade passeringar och sluttider.':'Uppspelningen bygger på sluttider.'} Mellan mätpunkterna uppskattas läget med jämn fart.</p>
+    ${laps?'<p><b>'+laps+' varv</b> · Varvning vid Västerås SOK. '+(e.measured?'Registrerade varv används när de finns.':'Endast sluttider finns för denna lista.')+'</p>':''}
     <div class="actions">${controls}<a href="#runner-finder">Välj löpare själv</a>${selected.length?btn('clear','Rensa val'):''}</div>`;
   if(!valid){
     box.insertAdjacentHTML('beforeend','<p class="hint">'+(selected.length?'Välj löpare från samma år för att spela upp loppet.':'Välj upp till fem målgångar eller använd en av toppknapparna.')+'</p>');
@@ -28,7 +30,7 @@ export function distanceDuel(box,e,selected,tracks){
     <label>Speltid<select id="raceSpeed">${[30,60,120].map(v=>`<option value="${v}">${v} s</option>`).join('')}</select></label>
     <b id="raceClock" style="font-variant-numeric:tabular-nums"></b></div>
     <input id="raceScrub" type="range" min="0" max="${end}" value="0" step="1" aria-label="Tid från start" style="width:100%;accent-color:var(--forest)">
-    <div class="between"><small>Start</small><small>Mål · ${e.km} km</small></div>
+    <div class="between"><small>Start</small><small>Mål · ${fmt(e.km,2)} km</small></div>
     ${runners.map((r,i)=>`<div style="margin:1rem 0"><div class="between"><b>${badge(i)} ${esc(r.display)}</b><span data-distance></span></div>
       <div style="margin-top:7px;position:relative;background:#e6e9eb;border-radius:8px;height:13px">${ticks}<div data-fill style="background:${colors[i]};height:100%;border-radius:8px;transform-origin:left;transform:scaleX(0)"></div></div></div>`).join('')}
     <label>Hoppa till den tidigaste passeringen i gruppen
@@ -56,7 +58,7 @@ export function distanceDuel(box,e,selected,tracks){
       }
       move(i,fraction);
       fills[i].style.transform='scaleX('+fraction+')';
-      readouts[i].textContent=fraction===1?'I mål · '+tm(points.at(-1)[1]):fmt(e.km*fraction,2)+' km';
+      readouts[i].textContent=fraction===1?'I mål · '+tm(points.at(-1)[1]):fmt(e.km*fraction,2)+' km'+(laps?' · Varv '+Math.min(laps,1+Math.floor(fraction*laps))+' av '+laps:'');
     });
   }
   function stop(){cancelAnimationFrame(frame);frame=0;play.textContent=seconds>=end?'Spela igen':'Spela'}

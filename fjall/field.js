@@ -30,7 +30,7 @@ export function searchKeys(r,query){
   if(place)return (place[1]==='plats'?r.rank:r.total)===+place[2];
   if(/^\d{1,2}:\d\d:\d\d$/.test(needle))return !!r.t&&r.t===seconds(needle);
   if(/^\d{1,2}:\d\d$/.test(needle))return !!r.t&&tm(r.t).startsWith(needle.replace(/^0(?=\d)/,'')+':');
-  return [r.code,r.year,r.rank?'plats '+r.rank:'',r.total?'totalt '+r.total:'',resultText[r.status],r.status,tm(r.t),r.sex==='K'?'Kvinnor':'Män'].join(' ').toLowerCase().includes(needle);
+  return [r.code,r.year,r.rank?'plats '+r.rank:'',r.total?'totalt '+r.total:'',resultText[r.status],r.status,tm(r.t),r.sex==='K'?'Kvinnor':r.sex==='M'?'Män':'Öppen'].join(' ').toLowerCase().includes(needle);
 }
 export const byTime=(a,b)=>(a.t??Infinity)-(b.t??Infinity);
 export const finished=rows=>rows.filter(r=>r.t).sort(byTime);
@@ -50,7 +50,7 @@ export function edition(meta,snapshot,track) {
     const pass=[status==='DNS'?null:0,...(measured?splits:[]),t];
     if(pass.length!==x.length)throw Error('Fel antal passeringar');
     const valid=pass.filter(Number.isFinite);
-    if(!(status in resultText)||!['K','M'].includes(sex)||!!t!==(status==='OK')||
+    if(!(status in resultText)||!['K','M','X'].includes(sex)||!!t!==(status==='OK')||
       (status==='DNS'&&valid.length)||!valid.every((p,i)=>Number.isInteger(p)&&p>=0&&(!i||p>valid[i-1])))throw Error('Resultat');
     const code=sex+String(i+1).padStart(3,'0');
     const name=snapshot.names[i];
@@ -69,7 +69,7 @@ export function edition(meta,snapshot,track) {
     for(let k=i;k<j;k++){fin[k].total=i+1;fin[k].percent=100*j/fin.length}
     i=j;
   }
-  return {...result,fin,times,median:q(times)};
+  return {...result,fin,times,median:q(times),openClass:rows.some(r=>r.sex==='X')};
 }
 // Editions and their timing rows are read-only after import. Reuse rankings
 // when changing the highlighted runner, interval or target on the same page.
@@ -155,5 +155,6 @@ export function replayRows(e,rows) {
 }
 // Finish time first. Break ties with the official class placement, then list order.
 export function podium(e,sex){
-  return e.fin.filter(r=>r.sex===sex).sort((a,b)=>a.t-b.t||a.rank-b.rank).slice(0,3);
+  return e.fin.filter(r=>sex==="all"||r.sex===sex).sort((a,b)=>a.t-b.t||a.rank-b.rank).slice(0,3);
 }
+

@@ -1,20 +1,20 @@
-import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js?v=fjall2';
+import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js?v=trail7';
 import {esc,table,hint,sub,badge,plot,splitsPlot,ticks,range,distribution,bar,routePlot,height} from './charts.js?v=fjall2';
-import {btn,title,kpi,link,sexText,info} from './panels.js?v=fjall2';
+import {btn,title,kpi,link,sexText,info} from './panels.js?v=trail7';
 const col=['#2261c0','#a32f87','#007552'];
 const sexSelect=(name,sex)=>`<select aria-label="Välj klass" id="${name}">${['','K','M'].map(s=>`<option value="${s}" ${sex===s?'selected':''}>${sexText(s)}</option>`).join('')}</select>`;
 const tickValues=(values,labels)=>values.map((v,i)=>[0,Math.floor(values.length/2),values.length-1].includes(i)?labels(i):null);
 export function overview(e,sex) {
   const f=field(e,sex),{times:ts,fin}=f;
   const n=ts.length;
-  const intro=`<div class="sectionTop"><h2>Vad hände i loppet?</h2><div class="line">${sexSelect('sex',sex)}${info('distribution','sluttider')}</div></div>`+
-    hint(`${e.label} · ${e.year} · ${n} i mål. Klassvalet gäller statistiken, delsträckorna och historiken. Faktakorten visar båda klasserna i urvalet. Pallplatser och klassjämförelser visar båda klasserna.`);
+  const intro=`<div class="sectionTop"><h2>Vad hände i loppet?</h2><div class="line">${e.openClass?'':sexSelect('sex',sex)}${info('distribution','sluttider')}</div></div>`+
+    hint(`${e.label} · ${e.year} · ${n} i mål. ${e.openClass?'Källan saknar fullständig klassindelning. Placeringarna gäller hela urvalet.':'Klassvalet gäller statistiken, delsträckorna och historiken. Faktakorten visar båda klasserna i urvalet.'}`);
   const status=sub('Start och målgång',bar('Fullföljde',n,f.rows.length,n)+bar('Bröt loppet',f.dnf,f.rows.length,f.dnf,'amber')+bar('Ej start',f.dns,f.rows.length,f.dns,'grey')+hint(pct(n,f.start)+' av de startande nådde mål.'));
   const groups=['K','M'].map(s=>field(e,s));
   const classRows=groups.map((g,i)=>[sexText(['K','M'][i]),g.start,g.fin.length,g.dnf,pct(g.fin.length,g.start),g.fin.length>=5?tm(g.median):'–',g.fin.length>=5?tm(g.mean):'–']);
   const classes=sub('Klasser och kön',table(['Klass','Start','Mål','Bröt','Andel i mål','Median','Medel'],classRows)+hint('Klass enligt tidtagarens indelning. Median och medel visas från fem målgångar.'));
   const podium=groups.map((g,i)=>sub('Pallplatser · '+sexText(['K','M'][i]),table(['Plats','Löpare','Tid','Till ettan'],g.fin.filter(r=>r.rank<=3).sort((a,b)=>a.rank-b.rank).map(r=>[r.rank,link(r),tm(r.t),signed(r.t-g.times[0])])))).join('');
-  const wrapper=`<div class="grid2">${status}${classes}${podium}</div>`;
+  const wrapper=`<div class="grid2">${status}${e.openClass?sub('Pallplatser totalt',table(['Plats','Löpare','Tid'],fin.filter(r=>r.total<=3).map(r=>[r.total,link(r),tm(r.t)]))):classes+podium}</div>`;
   if(n<5)return intro+wrapper+hint('Minst fem målgångar behövs för fördelningen. Välj hela fältet för att se fler mått.');
   const quant=[.1,.25,.5,.75,.9].filter(p=>n>=(p===.5?5:p===.25||p===.75?10:20));
 
@@ -96,7 +96,7 @@ export function history(editions,e,sex) {
 
   const index=entries.indexOf(e);
   return title('Loppet genom åren','history')+hint('Statistik för '+sexText(sex).toLowerCase()+'. Distansnamnet följer den officiella listan för respektive år.')+
-    `<div class="grid2">${volumes}${gender}</div><h3>Årets profil och banversioner</h3>${versions}
+    `<div class="grid2">${volumes}${entries.some(x=>x.openClass)?'':gender}</div><h3>Årets profil och banversioner</h3>${versions}
     <p class="insight">${e.year} hade ${fields[index].start} startande. ${fields[index].start===max?'Det är den största startgruppen i urvalet.':'Flest startade '+years[fields.findIndex(g=>g.start===max)]+' ('+max+').'} Bansträckningen kan skilja sig mellan år. Ingen rekordserie för samma bana har fastställts.</p>
     <div class="grid2">${sub('Mediantid per år',plot([{values:fields.map(g=>g.fin.length>=5?g.median:null)}],years,tm,'Medianen av respektive års målgångar')+hint('Distans och sträckning kan ha ändrats. Tiderna gäller varje år för sig.'))}${sub('Fullföljande per år',plot([{values:fields.map(g=>g.start?100*g.fin.length/g.start:null)}],years,t=>fmt(t,0)+' %','Andel av de startande som nådde mål',{zero:true})+hint('Andelen kan påverkas av väder, banversion och vilka som startade.'))}</div>
     <details><summary>Alla ${editions.length} resultatlistor</summary><div class="archive">${[...new Set(editions.map(o=>o.year))].map(y=>`<div class="season"><strong>${y}</strong>${editions.filter(d=>d.year===y).sort((a,b)=>b.family-a.family).map(d=>btn('openEdition',d.label+' · '+(Array.isArray(d.rows)?d.rows.length:d.rows),d.key,d===e?'chosen':'')).join('')}</div>`).join('')}</div></details>`;

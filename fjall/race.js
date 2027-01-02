@@ -1,14 +1,14 @@
-import {distanceDuel} from './split-replay.js?v=trail1';
+import {distanceDuel} from './split-replay.js?v=trail7';
 let referenceTracks={};
 import {resultsFor} from './provider.js';
-const trail=['sand','eco'].includes(document.body.dataset.area);
+const trail=['sand','eco','harno','hoga','black','kulla'].includes(document.body.dataset.area);
 const getTracks=async()=>trail?{}:(await import('./local.js?v=idre26')).getTracks();
-import {lists,course} from './event.js?v=trail1';
+import {lists,course} from './event.js?v=trail7';
 import {seconds,time,compare} from './metrics.js';
-import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=fjall2';
+import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=trail7';
 import {esc,table,hint,sub,bar} from './charts.js?v=fjall2';
-import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,podiumButtons,duelPanel} from './panels.js?v=idre26';
-import {overview,timeStatus,segmentLab,courseDetail,history as historyPanel} from './statistics.js?v=idre26';
+import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,podiumButtons,duelPanel} from './panels.js?v=trail7';
+import {overview,timeStatus,segmentLab,courseDetail,history as historyPanel} from './statistics.js?v=trail7';
 import {stretch,highlights,classes,clubPanel,clubResults,savedPanel} from './insights.js?v=fjall2';
 let from=0,to=1,sortBy='time',expanded=false,highlightMode=0;
 const $=id=>document.getElementById(id);
@@ -19,8 +19,10 @@ let active,editions,chosen=[],person=null,sex='',segment=1,unit=false,filterBin,
 let saved=[],favs=false,timer,plan;
 try{saved=JSON.parse(localStorage.getItem(document.body.dataset.area+'-resultat-v1')||'[]');if(!Array.isArray(saved))saved=[]}catch{}
 const context=e=>e.label+' · '+e.year;
-const provider=e=>e.provider==='rr'?'RACE RESULT':'EQ Timing';
-const source=e=>e.provider==='rr'?'https://my.raceresult.com/'+e.source+'/results':'https://live.eqtiming.com/'+e.source;
+const stage=document.body.dataset.area;
+const publishers={harno:'Härnö Trail',black:'Black River Run',kulla:'Kullamannen',hoga:'Neptron'};
+const provider=e=>publishers[stage]||(e.provider==='rr'?'RACE RESULT':'EQ Timing');
+const source=e=>publishers[stage]?'../#official-results':e.provider==='rr'?'https://my.raceresult.com/'+e.source+'/results':'https://live.eqtiming.com/'+e.source;
 const options=(list,selected)=>list.map(([value,text])=>`<option value="${esc(value)}" ${selected===value?'selected':''}>${esc(text)}</option>`).join('');
 const yearOptions=years.map(v=>[v,v]);
 const sexOptions=[['','Alla klasser'],['K','Kvinnor'],['M','Män']];
@@ -52,7 +54,7 @@ function restore(){
   const allowed=r=>r?.family===active.family;
   chosen=p.has('val')?[...new Set(p.get('val').split(',').map(k=>byId.get(k)).filter(r=>allowed(r)&&r.t))].slice(0,5):[];
   person=byId.get(p.get('profil'));if(!allowed(person))person=null;
-  sex=['K','M'].includes(p.get('klass'))?p.get('klass'):'';
+  sex=!active.openClass&&['K','M'].includes(p.get('klass'))?p.get('klass'):'';
   resetScope();render();
   if($('camera')&&['chase','flight','map'].includes(p.get('kamera')))$('camera').value=p.get('kamera');
   if($('duration')&&['30','60','120','180'].includes(p.get('langd')))$('duration').value=p.get('langd');
@@ -78,12 +80,12 @@ function finder(){
     `<div class="finder"><div><div class="controls">
     <label class="grow">Sök resultat<input type="search" id="query" autocomplete="off" placeholder="Namn, sluttid eller plats"></label>
     <label>År<select id="findYear">${options([['','Alla år'],...yearOptions.filter(([y])=>events[y+"-"+active.family])],active.year)}</select></label>
-    <label>Klass<select id="findSex">${options(sexOptions,'')}</select></label></div>
+    <label>Klass<select id="findSex">${options(active.openClass?sexOptions.slice(0,1):sexOptions,'')}</select></label></div>
     <div class="between"><span id="matches" aria-live="polite"></span><button id="favorites" aria-pressed="false" data-action="favorites">Sparade</button></div>
     <div id="hits"></div></div>
     <div class="pane quick"><h3>Valda löpare</h3><div id="quick"></div>
     <p class="note">Sök på hela eller delar av ett namn. Välj ”Alla år” för att söka i samma distans genom åren. Klicka på ett namn för att se löparens analys.</p>
-    <a target="_blank" rel="noopener noreferrer" href="${source(active)}">Officiell resultatlista</a> · <a href="mailto:stefan.stebe3@gmail.com?subject=Fjällopp">Dölj eller rätta mitt namn</a></div></div>`;
+    <a target="_blank" rel="noopener noreferrer" href="${source(active)}">${publishers[stage]?'Resultatkällor':'Officiell resultatlista'}</a> · <a href="mailto:stefan.stebe3@gmail.com?subject=Loppanalys">Dölj eller rätta mitt namn</a></div></div>`;
 }
 function search(){
   const y=+$('findYear').value,s=$('findSex').value,query=$('query').value;
@@ -124,7 +126,7 @@ function planPanel(){
       <label>Starttid<input id="start" type="time" value="06:00"></label>
       <label>Stopp i minuter<input id="minutes" type="number" min="0" max="1440" step="1" value="0"></label>
       <label>Underlag<select id="strategy">${active.measured?'<option value="median">Median per delsträcka</option><option value="near">Inom 10 % av måltiden</option>':''}<option value="even">Jämn fart</option></select></label>
-      <label>Referensgrupp<select id="planSex">${options(sexOptions,'')}</select></label>
+      <label>Referensgrupp<select id="planSex">${options(active.openClass?sexOptions.slice(0,1):sexOptions,'')}</select></label>
       ${btn('plan','Beräkna','','solid')}</div><div id="planned" aria-live="polite"></div>`;
 }
 function planRows(){
@@ -156,7 +158,7 @@ function registerPanel(){
   return title('Resultatdatabas','search')+`<div class="controls">
     <label class="grow">Sök<input id="filter" type="search" placeholder="Namn, tid eller placering"></label>
     <label>År<select id="regYear">${options([['','Alla år'],...yearOptions.filter(([y])=>events[y+"-"+active.family])],active.year)}</select></label>
-    <label>Klass<select id="regSex">${options(sexOptions,'')}</select></label>
+    <label>Klass<select id="regSex">${options(active.openClass?sexOptions.slice(0,1):sexOptions,'')}</select></label>
     <label>Status<select id="regStatus">${options([['','Alla'],...Object.entries(resultText)],'')}</select></label>
     <label>Sortera efter<select id="sort"><option value="time">Sluttid</option><option value="rank">Klassplacering</option><option value="year">År</option><option value="name">Namn</option><option value="code">Resultatkod</option></select></label>
     ${btn('regReset','Återställ')}</div><div id="regTable"></div>`;
@@ -171,11 +173,11 @@ function register(){
   registerPage=Math.min(pages-1,Math.max(registerPage,0));
   const rows=list.slice(registerPage*15,registerPage*15+15);
   $('regTable').innerHTML=`<div class="between"><b>${list.length} resultat ${filterBin?'från '+tm(filterBin[0])+' till före '+tm(filterBin[1]):savedOnly?'bland sparade':''}</b><span>Sida ${registerPage+1} av ${pages}</span></div>`+
-    (rows.length?table(['Löpare','År','Distans','Klass','Klassplats','Totalt','Status','Sluttid','Val'],rows.map(r=>[link(r),r.year,r.label,sexText(r.sex),r.rank,r.total,resultText[r.status],tm(r.t),r.t?btn('pick',chosen.includes(r)?'Ta bort':'Välj',r.id,chosen.includes(r)?'chosen':''):'–'])):hint('Inga matchande resultat.'))+
+    (rows.length?table(['Löpare','År','Distans','Klass','Klassplats','Totalt','Status','Sluttid','Val'],rows.map(r=>[link(r),r.year,r.label,sexText(r.sex),r.sex==='X'?'–':r.rank,r.total,resultText[r.status],tm(r.t),r.t?btn('pick',chosen.includes(r)?'Ta bort':'Välj',r.id,chosen.includes(r)?'chosen':''):'–'])):hint('Inga matchande resultat.'))+
     `<div class="actions">${registerPage?btn('page','Föregående',-1):''}${registerPage+1<pages?btn('page','Nästa',1):''}<a href="#direct-comparison">Till jämförelse (${chosen.length})</a></div>`;
 }
 function method(){
- return title('Så fungerar analysen')+`<p>Vi visar ett filtrerat urval av vuxna från <a href="${source(active)}">${provider(active)}</a>. Anonyma, spärrade och åldersmässigt osäkra poster ingår inte. Antal och placeringar gäller bara urvalet. Lika tid ger samma placering. ${trail?'Tider jämförs i hela sekunder, utan tiondelar.':''}</p>
+ return title('Så fungerar analysen')+`<p>Vi visar ett filtrerat urval från <a href="${source(active)}">${provider(active)}</a>. ${publishers[stage]?'När ålder saknas räknar vi deltagare i vuxenklasser som vuxna. Åldern är då inte verifierad. Ungdomsklasser, kända minderåriga, anonyma och spärrade poster ingår inte.':'Anonyma, spärrade och åldersmässigt osäkra poster ingår inte.'} Antal och placeringar gäller bara urvalet. Lika tid ger samma placering. ${trail?'Tider jämförs i hela sekunder, utan tiondelar.':''}</p>
  <p>Delsträckor kräver tider vid båda kontrollerna. På kartan uppskattas läget mellan tiderna efter andel av loppet. ${active.track?.official&&active.year===2026?'Banlinjen följer arrangörens GPX för 2026.':(active.track?'Referensbanan från '+active.track.year:'En referensbana')+' kan skilja sig från tävlingsbanan.'} Ingen löpares faktiska GPS-position visas.</p>
  <p>Sparade resultatkoder finns i webbläsaren. <a href="/integritet/">Integritet</a> · <a href="mailto:stefan.stebe3@gmail.com?subject=${encodeURIComponent(active.title)}">Dölj eller rätta mitt namn</a></p>${btn('forget','Ta bort sparade koder')}`;
 }
@@ -189,10 +191,10 @@ function render(){
   $('distances').innerHTML=editions.filter(o=>o.year===e.year).sort((a,b)=>b.family-a.family).map(o=>`<button data-action="openEdition" data-value="${o.key}" aria-pressed="${o===e}">${o.label}</button>`).join('');
   $('summaryContext').textContent=context(e);
   $('facts').innerHTML=facts(e);
-  $('qualifier').textContent=`${e.rows.length} resultatposter · ${e.rows.reduce((s,r)=>s+r.pass.slice(1,-1).filter(Boolean).length,0)} mellantider · ${provider(e)}${e.provider==='rr'?(e.timing==='chip'?' · nettotid':' · bruttotid'):''} · Vuxna i urvalet · ${e.track?.official&&e.year===2026?'Officiell GPX 2026':e.track?'GPX '+e.track.year:document.body.dataset.area==='idre'?(e.family===45?'3D på valbart referensspår':'Uppspelning på distansskala'):trail?'Uppspelning efter distans':'Karta saknas'}`;
+  $('qualifier').textContent=`${e.rows.length} resultatposter · ${e.rows.reduce((s,r)=>s+r.pass.slice(1,-1).filter(Boolean).length,0)} mellantider · ${provider(e)}${e.provider==='rr'?(e.timing==='chip'?' · nettotid':' · bruttotid'):''} · ${publishers[stage]?'Vuxen ålder antagen där uppgift saknas':'Vuxna i urvalet'} · ${e.track?.official&&e.year===2026?'Officiell GPX 2026':e.track?'GPX '+e.track.year:document.body.dataset.area==='idre'?(e.family===45?'3D på valbart referensspår':'Uppspelning på distansskala'):trail?'Uppspelning efter distans':'Karta saknas'}`;
   const section=(id,t='',cls='box')=>`<section class="${cls}" id="${id}">${t}</section>`;
   $('sections').innerHTML=section('runner-finder',finder())+section('saved-races')+section('runner-analysis')+section('direct-comparison')+section('map-duel')+section('personal-plan',planPanel())+
-    section('field-overview')+section('segments')+section('interval')+section('standouts')+section('class-analysis',classes(e))+
+    section('field-overview')+section('segments')+section('interval')+section('standouts')+section('class-analysis',e.openClass?hint('Klassindelning saknas för den här upplagan.'):classes(e))+
     (e.clubs.length?section('club-analysis',clubPanel(e)):'')+section('course',courseDetail(e))+section('course-history')+section('results-database',registerPanel())+section('methodology',method());
   $('goToSection').innerHTML=options([
     ['','Gå till analys …'],['runner-finder','Sök löpare'],['direct-comparison','Direktjämförelse'],['map-duel',e.track?'Kartduell i 3D':'Följ loppet'],['personal-plan','Personlig loppplan'],
@@ -404,7 +406,7 @@ async function init(){
   });
   if(editions.some(e=>e.family===requested().family&&!Array.isArray(e.rows)))throw Error('Ofullständig serie');
   for(const e of editions){events[e.key]=e;if(Array.isArray(e.rows))for(const r of e.rows)byId.set(r.id,r)}
-  saved=saved.filter(k=>typeof k==='string'&&/^20\d\d-\d+-[a-f0-9]{12}-[KM]\d{3,5}$/.test(k));
+  saved=saved.filter(k=>typeof k==='string'&&/^20\d\d-\d+-[a-f0-9]{12}-[KMX]\d{3,5}$/.test(k));
   restore();wire();
   if(location.hash)requestAnimationFrame(()=>scroll(location.hash.slice(1)));
 }

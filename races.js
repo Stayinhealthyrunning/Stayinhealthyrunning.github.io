@@ -24,7 +24,7 @@ export const races = [
 {
   "key": "are",
   "name": "Fjällmaraton Årefjällen",
-  "description": "Jämför 27, 45 och 100 km från 2024–2026 i 3D. Utforska även resultat från 2018–2020.",
+  "description": "Jämför 27, 45 och 100 km från 2024–2026 i 3D. Utforska även resultat från 2016–2020.",
   "distances": [
     "27 km",
     "43 km",
@@ -32,6 +32,8 @@ export const races = [
     "100 km"
   ],
   "years": [
+    2016,
+    2017,
     2018,
     2019,
     2020,
@@ -162,7 +164,7 @@ export const races = [
 {
   "key": "sandsjobacka-trail",
   "name": "Sandsjöbacka Trail",
-  "description": "Planera långpasset över hedarna. Jämför två sluttider och se när du behöver passera varje etapp.",
+  "description": "Sök löpare och jämför tider i 25 resultatlistor. Följ duellen på en referensbana där spår finns.",
   "url": "/sandsjobacka-trail-splits/analys/",
   "image": "/sandsjobacka-trail-splits/sommar.webp",
   "imageAlt": "Illustration. Löpare bland blommande ljung och tallar i kvällssol",
@@ -197,7 +199,7 @@ export const races = [
 {
   "key": "ecotrail-stockholm",
   "name": "EcoTrail Stockholm",
-  "description": "Från skogsstig till stad. Välj årgång och se hur tempot påverkas av dina pauser.",
+  "description": "Utforska 28 resultatlistor. Välj löpare och jämför deras tider från skogen till målet i Stockholm.",
   "url": "/ecotrail-stockholm-splits/analys/",
   "image": "/ecotrail-stockholm-splits/sommar.webp",
   "imageAlt": "Illustration. Löpare under sommargröna lövträd vid vattnet med Stockholms stadshus i bakgrunden",
@@ -226,12 +228,12 @@ export const races = [
 {
   "key": "harno-trail",
   "name": "Härnö Trail",
-  "description": "Planera tiden längs kusten. Följ två tidsscheman och stäm av en egen passage.",
-  "url": "/harno-trail-splits/",
+  "description": "Jämför löpare från 2016–2026. Följ duellen på referensbanan för 21 km.",
+  "url": "/harno-trail-splits/analys/",
   "image": "/harno-trail-splits/sommar.webp",
   "imageAlt": "Illustration. Löpare på solvarma kustklippor under en tall",
   "imagePosition": "center 75%",
-  "status": "Loppplan",
+  "status": "Resultat och loppplan",
   "available": true,
   "terrain": "trail",
   "distances": [
@@ -258,12 +260,12 @@ export const races = [
 {
   "key": "black-river-run",
   "name": "Black River Run",
-  "description": "Räkna på varvtider, vilopauser och målgång efter midnatt. Du väljer själv antal varv.",
-  "url": "/black-river-run-splits/",
+  "description": "Se hur varvtiderna förändras i Västerås och jämför löpare från 2021–2026.",
+  "url": "/black-river-run-splits/analys/",
   "image": "/black-river-run-splits/sommar.webp",
   "imageAlt": "Illustration. Pannlampan lyser upp skogsstigen intill ån",
   "imagePosition": "center 75%",
-  "status": "Loppplan",
+  "status": "Resultat och loppplan",
   "available": true,
   "terrain": "trail",
   "distances": [
@@ -285,12 +287,12 @@ export const races = [
 {
   "key": "kullamannen",
   "name": "Kullamannen",
-  "description": "Jämför distanserna på Kullahalvön och se vilken fart som krävs för din måltid.",
-  "url": "/kullamannen-splits/",
+  "description": "Sök löpare och jämför sluttider på Kullahalvön. Här finns även Dödens zon 2015 och 2016.",
+  "url": "/kullamannen-splits/analys/",
   "image": "/kullamannen-splits/sommar.webp",
   "imageAlt": "Illustration. Löpare högt över vågorna på Kullaberg vid solnedgången",
   "imagePosition": "center 75%",
-  "status": "Loppplan",
+  "status": "Resultat och loppplan",
   "available": true,
   "terrain": "trail",
   "distances": [
@@ -324,12 +326,12 @@ export const races = [
 {
   "key": "hoga-kusten-trail",
   "name": "Höga Kusten Trail",
-  "description": "Planera din dag längs Höga Kusten. Jämför två tidsmål och följ din plan etapp för etapp.",
-  "url": "/hoga-kusten-trail-splits/",
+  "description": "Sök resultat från 2014–2026 och jämför löpare på referensbanorna för 32 och 45 km.",
+  "url": "/hoga-kusten-trail-splits/analys/",
   "image": "/hoga-kusten-trail-splits/sommar.webp",
   "imageAlt": "Illustration. Löpare på en klippa med utsikt över öar och skogklädda höjder",
   "imagePosition": "center 75%",
-  "status": "Loppplan",
+  "status": "Resultat och loppplan",
   "available": true,
   "terrain": "trail",
   "distances": [

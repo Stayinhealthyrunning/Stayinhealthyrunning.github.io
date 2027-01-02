@@ -1,4 +1,4 @@
-import {podium,displayName,tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js?v=fjall2';
+import {podium,displayName,tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js?v=trail7';
 import {routePlot,esc,table,hint,sub,badge,plot,splitsPlot,ticks,range,distribution,bar} from './charts.js?v=fjall2';
 
 export const btn=(action,text,value='',cls='')=>`<button type="button" class="${cls}" data-action="${action}" data-value="${esc(value)}">${text}</button>`;
@@ -7,7 +7,7 @@ export const title=(t,id)=>`<div class="sectionTop"><h2>${t}</h2>${id?info(id,t)
 const personName=r=>esc(displayName(r));
 export const link=r=>btn('profile',personName(r),r.id,'link');
 export const kpi=(name,value,note='')=>`<div class="metric"><span>${name}</span><b>${value}</b><small>${note}</small></div>`;
-export const sexText=s=>s==='K'?'Kvinnor':s==='M'?'Män':'Hela fältet';
+export const sexText=s=>s==='K'?'Kvinnor':s==='M'?'Män':s==='X'?'Ej angiven':'Hela fältet';
 const status=r=>r.t?tm(r.t):resultText[r.status];
 const label=(r,y=true)=>personName(r)+(y?' · '+r.year:'');
 export function facts(e) {
@@ -18,12 +18,12 @@ export function facts(e) {
   return c('Startande',f.start,`${f.dns} startade inte`,'starters')+
     c('Fullföljde',f.fin.length,pct(f.fin.length,f.start)+' av startande','finishers','positive')+
     c('Bröt loppet',f.dnf,pct(f.dnf,f.start)+' av startande','dnf','dnf')+
-    c('Median totalt',tm(f.median),'<b>Median per klass</b><br>'+pair('median')+'<br><b>Medel per klass</b><br>'+pair('mean'),'median','groupTime')+
-    c('Snabbast',tm(f.times[0]),times.map((g,i)=>['K','M'][i]+' '+tm(g.times[0])).join('<br>'),'fastest');
+    c('Median totalt',tm(f.median),e.openClass?'Medel '+tm(f.mean):'<b>Median per klass</b><br>'+pair('median')+'<br><b>Medel per klass</b><br>'+pair('mean'),'median','groupTime')+
+    c('Snabbast',tm(f.times[0]),e.openClass?'Hela fältet':times.map((g,i)=>['K','M'][i]+' '+tm(g.times[0])).join('<br>'),'fastest');
 }
 export function searchContent(list,chosen,saved) {
   if(!list.length)return hint('Inget resultat matchar. Prova en del av namnet, en annan tid eller alla år.');
-  return `<ul class="shortlist">${list.map(r=>`<li><div>${btn('profile',label(r),r.id,'runnerName')}<small>${r.t?'Klass '+r.rank+' · totalt '+r.total:resultText[r.status]}</small></div><b>${status(r)}</b><div class="mini">${btn('save',saved.includes(r.id)?'★':'☆',r.id,'star')}${r.t?btn('pick',chosen.includes(r)?'Ta bort':'Välj',r.id,chosen.includes(r)?'chosen':''):""}</div></li>`).join('')}</ul>`;
+  return `<ul class="shortlist">${list.map(r=>`<li><div>${btn('profile',label(r),r.id,'runnerName')}<small>${r.t?(r.sex==='X'?'Plats '+r.total:'Klass '+r.rank+' · totalt '+r.total):resultText[r.status]}</small></div><b>${status(r)}</b><div class="mini">${btn('save',saved.includes(r.id)?'★':'☆',r.id,'star')}${r.t?btn('pick',chosen.includes(r)?'Ta bort':'Välj',r.id,chosen.includes(r)?'chosen':''):""}</div></li>`).join('')}</ul>`;
 }
 export function profile(e,r,saved,selected) {
   const f=field(e),group=field(e,r.sex);
@@ -41,7 +41,7 @@ export function profile(e,r,saved,selected) {
   ${sub('Placering vid passering',plot([{values:r.pass.map((t,i)=>i&&t?-rank(t,f.stations[i].all):null),color:'#2261c0'}],ticks(e),x=>'#'+Math.abs(Math.round(x)),'Beräknad placering vid varje registrerad passage')+hint('Lägre placeringstal ligger högre i diagrammet. Endast registrerade tider räknas. Antalet kan variera mellan kontrollerna.'))}</div>`:'';
   return `<div class="sectionTop"><div><div class="kicker">Löparanalys · ${r.label} · ${r.year}</div><h2 tabindex="-1" id="runnerTitle">${personName(r)} · ${sexText(r.sex)}</h2></div>
     <div class="line">${btn('shareProfile','Dela resultat',r.id)}${btn('save',saved.includes(r.id)?'★ Sparad':'☆ Spara',r.id)}${r.t?btn('pick',selected.includes(r)?'Ta bort ur jämförelsen':'Välj för jämförelse',r.id)+(e.track?btn('watch','Följ i 3D',r.id+':0','solid'):''):''}${btn('closeProfile','Stäng')}</div></div>
-    <div class="metrics">${kpi(tag,tm(r.t),pace(r.t,e.km))}${kpi('Totalt',r.t?r.total+' / '+f.fin.length:'–','Beräknad placering')}${kpi('Klass',r.t?r.rank+' / '+group.fin.length:'–','Inom urvalet')}${kpi('Andel i mål',r.t?fmt(r.percent)+' %':'–','Vid samma tid eller tidigare')}</div>
+    <div class="metrics">${kpi(tag,tm(r.t),pace(r.t,e.km))}${kpi('Totalt',r.t?r.total+' / '+f.fin.length:'–','Beräknad placering')}${r.sex==='X'?'':kpi('Klass',r.t?r.rank+' / '+group.fin.length:'–','Inom urvalet')}${kpi('Andel i mål',r.t?fmt(r.percent)+' %':'–','Vid samma tid eller tidigare')}</div>
     <p class="insight">${notes}</p><p class="hint">Resultatkod ${r.code} · <a href="mailto:stefan.stebe3@gmail.com?subject=${encodeURIComponent(e.title+' – dölj eller rätta resultat '+r.year+' '+r.label+' '+r.code)}">Begär att få resultatet dolt eller rättat</a> · <a href="https://www.loppanalys.se/integritet/">Dina rättigheter</a></p>${graph}${r.t&&e.measured&&e.track&&!r.complete?hint('Minst en kontrolltid saknas. I uppspelningen fördelas tiden jämnt mellan de registrerade punkterna.'):''}
     ${e.measured&&r.last>0?table(['Kontroll','Passering','Plats','Deltid','Tempo','Mot median','Fartindex'],legRows)+hint((r.t?(e.track?'Välj en passering för att gå till den i 3D. ':'')+'Fartindex 100 % motsvarar löparens egen snittfart.':'Placering gäller samtliga registrerade passeringar. Fartindex kräver målgång.')):''}`;
 }
