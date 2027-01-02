@@ -1,4 +1,4 @@
-import {distanceDuel} from './split-replay.js?v=k10';
+import {distanceDuel} from './split-replay.js?v=geo13';
 let referenceTracks={};
 import {resultsFor} from './provider.js';
 const trail=['sand','eco','harno','hoga','black','kulla'].includes(document.body.dataset.area);

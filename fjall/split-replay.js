@@ -1,4 +1,4 @@
-import {reference,drawCourse} from './route2.js?v=k10';
+import {reference,drawCourse} from './route2.js?v=geo13';
 import {replayRows,tm,fmt,podium} from './field.js?v=trail7';
 import {esc,badge} from './charts.js?v=fjall2';
 import {btn} from './panels.js?v=trail7';

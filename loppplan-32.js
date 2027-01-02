@@ -46,6 +46,7 @@ function course(){
   $('route').innerHTML='<small class="refLabel">Banreferens · nord uppåt</small><div id="routeSketch">'+svg('0 0 380 310','<path stroke="var(--light)" fill="none" stroke-width="2" d="'+line+'"/>'+dots('map'))+'</div><div id="geoMap" hidden aria-label="Interaktiv referenskarta"></div><button id="backgroundMap" type="button">Visa på geografisk karta</button><p class="mapDetails" id="mapStatus" role="status">Banlinjen och höjdprofilen fungerar även utan extern karttjänst.</p>'
   if(window.kullaMap)$('route').insertAdjacentHTML('beforeend',window.kullaMap.ask(c))
   $('backgroundMap').onclick=()=>openMap(c)
+  openMap(c)
   let a=document.createElement('a');a.href=c.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Arrangörens baninformation';$('route').append(a)
   $('mode').textContent='Höjdprofil och kartduell · egna tider'
   path=p.map((v,i)=>(i?'L':'M')+(14+372*v[0]/1000/c.km).toFixed(1)+' '+v[7].toFixed(1)).join('')
@@ -58,15 +59,15 @@ function coordinates(v,course=c){return [course.origin[0]-v[2]/111195,course.ori
 function leafReady(){
  if(window.L)return Promise.resolve(window.L)
  if(!mapPromise)mapPromise=new Promise((resolve,reject)=>{
-  const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';css.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';css.crossOrigin='anonymous';document.head.append(css)
-  const js=document.createElement('script');js.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';js.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';js.crossOrigin='anonymous';js.onload=()=>window.L?resolve(window.L):reject(new Error('Leaflet'));js.onerror=()=>reject(new Error('Leaflet'));document.head.append(js)
+  const css=document.createElement('link');css.rel='stylesheet';css.href='/ultravasan-analys/vendor/leaflet-1.9.4/leaflet.css';css.crossOrigin='anonymous';document.head.append(css)
+  const js=document.createElement('script');js.src='/ultravasan-analys/vendor/leaflet-1.9.4/leaflet.js';js.crossOrigin='anonymous';js.onload=()=>window.L?resolve(window.L):reject(new Error('Leaflet'));js.onerror=()=>reject(new Error('Leaflet'));document.head.append(js)
  }).catch(e=>{mapPromise=null;throw e})
  return mapPromise
 }
 async function openMap(course){
  const button=$('backgroundMap');button.disabled=true;$('mapStatus').textContent='Laddar den geografiska bakgrundskartan…'
  try{
-  const L=await leafReady();if(c!==course||!$('geoMap'))return
+  const L=await leafReady();if(c!==course||!button.isConnected)return
   $('geoMap').hidden=false
   geoMap=L.map('geoMap',{scrollWheelZoom:false,attributionControl:true})
   const base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'})
@@ -82,7 +83,7 @@ async function openMap(course){
   $('mapStatus').textContent='Zooma och panorera kartan. Kartduellen visar två egna tidsplaner, inte registrerade löparpositioner.'
   button.onclick=()=>{geoMap.remove();geoMap=null;geoMarkers=[];$('geoMap').hidden=true;$('routeSketch').hidden=false;button.textContent='Visa på geografisk karta';button.onclick=()=>openMap(course);$('mapStatus').textContent='Banlinje utan extern bakgrundskarta.'}
   if(plans)draw()
- }catch(e){if(c!==course)return;if(geoMap){geoMap.remove();geoMap=null}geoMarkers=[];$('geoMap').hidden=true;$('routeSketch').hidden=false;button.disabled=false;$('mapStatus').textContent='Kartan kunde inte laddas. Banlinjen och höjdprofilen är fortfarande tillgängliga.'}
+ }catch(e){if(c!==course||!button.isConnected)return;if(geoMap){geoMap.remove();geoMap=null}geoMarkers=[];$('geoMap').hidden=true;$('routeSketch').hidden=false;button.disabled=false;$('mapStatus').textContent='Kartan kunde inte laddas. Banlinjen och höjdprofilen är fortfarande tillgängliga.'}
 }
 function point(x,k){
  if(!p)return 0
