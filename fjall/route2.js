@@ -1,5 +1,6 @@
 export function reference(e){
  const area=document.body.dataset.area;
+ if(area==='kulla')return window.kullaMap?.find(e);
  if(area==='harno'||area==='hoga')return window.referenceCourses?.find(t=>t.label===e.km+' km'&&e.family===e.km);
  if(area!=='sand')return;
  const label=({31:'30K',60:'60K',96:'90K',185:'180K'})[e.km];

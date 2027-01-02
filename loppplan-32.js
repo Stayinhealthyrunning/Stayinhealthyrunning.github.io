@@ -19,12 +19,14 @@ function race(){
  select.value=String(refs.length?historical:0);course()
 }
 function course(){
- if(geoMap){geoMap.remove();geoMap=null;geoMarkers=[]} c=eventData.courses[+$('course').value];if(!c)return;p=c.points;$('km').value=$('elapsed').value=''
+ if(geoMap){geoMap.remove();geoMap=null;geoMarkers=[]} c=eventData.courses[+$('course').value];if(!c)return;
+ if(window.kullaMap)c=window.kullaMap.plan(c);
+ p=c.points;$('km').value=$('elapsed').value=''
  $('a').value=h(Math.round(c.km*8));$('b').value=h(Math.round(c.km*9));$('stop').value=0
  $('laps').hidden=eventData.id!==3;$('interval').hidden=!$('laps').hidden;$('count').value=eventData.id===3?({'10 miles':1,'20 miles':2,'Instegsultra 48 km':3,'50 miles':5,'100 miles':10}[c.label]??1):1
  $('note').innerHTML='Planering med egna tider · '+(c.officialTotal?'Underlaget omfattar '+c.rows+' av '+c.officialTotal+' poster i listan. ':c.rows===null?'Endast antal per år finns. ':'Underlaget innehåller '+c.rows+' poster för detta val. ')+'<a href="#archive">Se alla år och begränsningar ↓</a>'
  if(c.reference){
-  $('note').textContent='Banreferens · '+c.year+' · Härlett från arrangörens original-GPX, godkänt för publicering. Inte knuten till historiska resultat. '+(c.notes||'')
+  $('note').textContent=window.kullaMap?'Kullamannen · GPX '+c.trackYear+' · '+fmt(c.km,2)+' km längs spåret. '+(c.year!==c.trackYear?'Referensbanan kan skilja sig från tävlingsåret.':''):'Banreferens · '+c.year+' · Härlett från arrangörens original-GPX, godkänt för publicering. Inte knuten till historiska resultat. '+(c.notes||'')
  }else{
   $('note').append(' · Ingen banlinje är verifierad för detta historiska val.')
  }
@@ -42,6 +44,7 @@ function course(){
   for(let v of p){v[5]=190+s*v[1];v[6]=158+s*v[2];v[7]=85-66*(v[3]-lo)/Math.max(1,hi-lo)}
   let line=p.map((v,i)=>(c.segments.includes(i)?'M':'L')+v[5].toFixed(2)+' '+v[6].toFixed(2)).join('')
   $('route').innerHTML='<small class="refLabel">Banreferens · nord uppåt</small><div id="routeSketch">'+svg('0 0 380 310','<path stroke="var(--light)" fill="none" stroke-width="2" d="'+line+'"/>'+dots('map'))+'</div><div id="geoMap" hidden aria-label="Interaktiv referenskarta"></div><button id="backgroundMap" type="button">Visa på geografisk karta</button><p class="mapDetails" id="mapStatus" role="status">Banlinjen och höjdprofilen fungerar även utan extern karttjänst.</p>'
+  if(window.kullaMap)$('route').insertAdjacentHTML('beforeend',window.kullaMap.ask(c))
   $('backgroundMap').onclick=()=>openMap(c)
   let a=document.createElement('a');a.href=c.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Arrangörens baninformation';$('route').append(a)
   $('mode').textContent='Höjdprofil och kartduell · egna tider'
