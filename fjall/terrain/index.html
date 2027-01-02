@@ -54,7 +54,7 @@ canvas.steer{touch-action:none;cursor:grab}canvas.steer:active{cursor:grabbing}
 #stationDistance{font-size:13px;color:#c5dacf}
 #stationJump{font-size:14px;max-width:min(100%,300px);min-height:42px}
 #time{margin-top:8px}
-</style>
+</style><link rel="stylesheet" href="/lopphjalp.css?v=8"><script type="module" src="/lopphjalp.js?v=8"></script>
 <link rel="stylesheet" href="analysis.css">
 <link rel="stylesheet" href="personal.css?v=1">
 <main id="analysis" data-race="fjall">
@@ -107,8 +107,8 @@ canvas.steer{touch-action:none;cursor:grab}canvas.steer:active{cursor:grabbing}
 <details id="picker"><summary>Välj 2–4 löpare ur en resultatlista</summary>
 <p>Välj i den ordning du vill tilldela färger. Numret är radens nummer i listan. Lägen mellan kontrollerna uppskattas.</p>
 <button hidden id="chipList">Registrerade tider</button> <button id="example">Prova med 8 simulerade löpare</button>
-<details><summary>Läs anonym tidsfil från enheten</summary>
-<p>Tider och valfri klass, inga namn eller startnummer. Filen stannar på enheten. Första raden ska matcha vald bana, år och GPX.</p>
+<details><summary>Läs tidsfil från enheten</summary>
+<p>Ange bara tider och eventuell klass. Första raden ska matcha vald bana, år och GPX.</p>
 <code style="overflow-wrap:anywhere;user-select:all" id="signature"></code>
 <p>Sedan en rad per löpare. Inled gärna med K; för kvinna eller M; för man. Exempel med en kontroll vid 5 km och en sluttid är K;5=00:28:00 02:10:00.</p>
 <input type="file" id="file" accept=".txt,.csv" style="max-width:100%"></details>
@@ -116,7 +116,7 @@ canvas.steer{touch-action:none;cursor:grab}canvas.steer:active{cursor:grabbing}
 <div class="bar"><input id="filter" type="search" placeholder="Radnummer eller tid" aria-label="Sök resultat" style="padding:10px;border-radius:8px"><span id="total"></span></div>
 <div id="choices" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:5px;max-height:215px;overflow:auto"></div>
 <nav><span id="selected"></span><button disabled id="raceList">Använd valda</button></nav></details>
-<details><summary>Egna tider och mellantider</summary><p>Ange 2–4 anonyma resultat på samma bana, en rad per löpare. Börja med K; eller M; om du vet klassen. Skriv sluttiden som tim:min:sek. Lägg valfritt till kontroller före sluttiden som km=tim:min:sek med mellanslag mellan tiderna.</p>
+<details><summary>Egna tider och mellantider</summary><p>Ange 2–4 resultat på samma bana, en rad per löpare. Börja med K; eller M; om du vet klassen. Skriv sluttiden som tim:min:sek. Lägg valfritt till kontroller före sluttiden som km=tim:min:sek med mellanslag mellan tiderna.</p>
 <textarea id="results" placeholder="5=00:28:15 10=01:01:00 02:12:30&#10;5=00:29:00 10=01:00:20 02:10:40" aria-label="Resultat"></textarea><button id="apply">Använd tider</button> <button id="demo">Simulera igen</button><div id="error" role="alert"></div></details>
 <footer>GPX · <span id="ortho">Ortofoto © Lantmäteriet</span> · Copernicus GLO-30 · ESA WorldCover · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · Vägbredder uppskattas där uppgift saknas · Illustrerad terräng och förstärkt höjd i bild · Kartföljning visar ungefärliga höjdkurvor. Helikopter växlar automatiskt när gruppen sprids.</footer>
 </main><script type="module" src="kartduell.js?v=idre26"></script></html>

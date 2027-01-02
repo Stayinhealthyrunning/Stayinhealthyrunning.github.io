@@ -1,4 +1,4 @@
-import {openTrack} from './terrain.js?v=fjall2';
+import {openTrack} from './terrain.js?v=help8';
 import {routePlot,table} from './charts.js?v=fjall2';
 import {fmt,tm,pace} from './field.js?v=fjall2';
 import {inspect,legSummary} from './analysis-local.js';
@@ -35,7 +35,7 @@ function show(t,tracks){
  <a href="/fjall/terrain/?spar=${t.id}&kamera=helikopter&hastighet=30">Utforska banan i 3D</a></div></div>
  <div id="mountBox"></div><details><summary>Höjd och skog längs spåret</summary>${table(['Km','Lägst','Högst','Stigning','Trädtäckt'],t.parts.map(([a,b,hi,lo,g,f])=>[km(a)+'–'+km(b),lo+' m',hi+' m',g+' m',f+' %']))}
  <p>Profilen har provtagits var tionde meter och jämnats ut för att beräkna stigning. Trädtäckning är en uppskattning från ESA WorldCover 2021 v200 (CC BY 4.0). Övrig mark kan även vara myr, vatten eller bebyggelse. Höjd och kartor © Lantmäteriet, Copernicus GLO-30 och © OpenStreetMaps bidragsgivare.</p></details>
- <h3>Spela upp egna tider</h3><p>Ange sluttid i timmar och minuter, exempelvis 5:30. Lägg till mellantider från start för att se tempoväxlingar och personliga insikter. Tiderna stannar i webbläsaren.</p>
+ <h3>Spela upp egna tider</h3><p>Ange sluttid i timmar och minuter, exempelvis 5:30. Lägg till mellantider från start för att se tempoväxlingar och personliga insikter.</p>
  <form id="own" autocomplete="off"><div class="controls"><label>Din sluttid<input name="end" required placeholder="5:30"></label><label>Jämför med en sluttid<input name="other" placeholder="Valfritt"></label></div>
  <details><summary>Dina mellantider vid valfria punkter</summary><div class="controls">${stops.slice(1,-1).map((s,i)=>`<label>${s}<input name="p${i}" placeholder="h:mm:ss"></label>`).join('')}</div></details><div class="actions"><button type="submit" value="table">Analysera tider</button><button type="submit" value="play">Spela upp i 3D</button></div><p role="status" id="ownStatus"></p></form><div id="ownTable"></div>`;
  inspect(t,tracks,$("mountBox"));

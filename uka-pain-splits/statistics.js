@@ -1,6 +1,6 @@
 import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,match,byTime} from './field.js?v=review26';
 import {esc,table,hint,sub,badge,plot,splitsPlot,ticks,range,distribution,bar,routePlot,height} from './charts.js?v=review26';
-import {btn,title,kpi,link,sexText,info} from './panels.js?v=review26';
+import {btn,title,kpi,link,sexText,info} from './panels.js?v=help8';
 const col=['#2261c0','#a32f87','#007552'];
 const sexSelect=(name,sex)=>`<select aria-label="Välj klass" id="${name}">${['','K','M'].map(s=>`<option value="${s}" ${sex===s?'selected':''}>${sexText(s)}</option>`).join('')}</select>`;
 const tickValues=(values,labels)=>values.map((v,i)=>[0,Math.floor(values.length/2),values.length-1].includes(i)?labels(i):null);
@@ -70,7 +70,7 @@ export function segmentLab(e,sex,chosen,speed){
 export function courseDetail(e) {
   const track=e.track,{dm,step}=track.profile;
   const ups=dm.slice(1).reduce((sum,v,i)=>sum+Math.max(0,v-dm[i]),0)/10;
-  return title('Banan i detalj','map')+hint('Dra i höjdprofilen för att följa positionen på arrangörens referensspår. Välj kartduell för att följa löparna i terrängen.')+
+  return title('Banan i detalj','course')+hint('Dra i höjdprofilen för att följa positionen på arrangörens referensspår. Välj kartduell för att följa löparna i terrängen.')+
     `<div class="gridCourse"><div class="route">${routePlot(track)}<span>GPX 2025 · Ortofoto © Lantmäteriet</span></div><div>
     <div class="metrics thin">${kpi('GPX-längd',fmt(track.length/1000,2)+' km') }${kpi('Höjdintervall',Math.round(Math.min(...dm)/10)+'–'+Math.round(Math.max(...dm)/10)+' m') }${kpi('Beräknad stigning','≈ '+fmt(ups,0)+' m')}</div>
     ${height(track)}<output id="altitude" class="readout"></output>

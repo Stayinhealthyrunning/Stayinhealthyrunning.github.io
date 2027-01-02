@@ -3,9 +3,9 @@ import {lists,course} from './event.js?v=review26';
 import {seconds,time,compare} from './metrics.js';
 import {tm,fmt,pct,pace,signed,rank,q,mean,field,finished,resultText,edition,podium,strategy,byTime,searchKeys,displayName} from './field.js?v=review26';
 import {esc,table,hint,sub,bar} from './charts.js?v=review26';
-import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,podiumButtons,duelPanel} from './panels.js?v=review26';
-import {overview,timeStatus,segmentLab,courseDetail,history as historyPanel} from './statistics.js?v=review26';
-import {stretch,highlights,classes,clubPanel,clubResults,savedPanel} from './insights.js?v=review26';
+import {btn,title,kpi,link,sexText,info,facts,searchContent,profile,comparison,podiumButtons,duelPanel} from './panels.js?v=help8';
+import {overview,timeStatus,segmentLab,courseDetail,history as historyPanel} from './statistics.js?v=help8';
+import {stretch,highlights,classes,clubPanel,clubResults,savedPanel} from './insights.js?v=help8';
 let from=0,to=1,sortBy='time',expanded=false,highlightMode=0;
 const $=id=>document.getElementById(id);
 const years=[...new Set(lists.map(m=>m.year))];
@@ -78,7 +78,7 @@ function finder(){
     <div id="hits"></div></div>
     <div class="pane quick"><h3>Valda löpare</h3><div id="quick"></div>
     <p class="note">Sök på hela eller delar av ett namn. Välj ”Alla år” för att söka i samma distans genom åren. Klicka på ett namn för att se mellantider och placeringar.</p>
-    <a target="_blank" rel="noopener noreferrer" href="${source(active)}">Officiell resultatlista</a> · <a href="mailto:stefan.stebe3@gmail.com?subject=UKA%20PAIN">Dölj eller rätta mitt namn</a></div></div>`;
+    <a target="_blank" rel="noopener noreferrer" href="${source(active)}">Officiell resultatlista</a></div></div>`;
 }
 function search(){
   const y=+$('findYear').value,s=$('findSex').value,query=$('query').value;
@@ -105,7 +105,7 @@ function updatePicks(){
   $('map-duel').innerHTML=duelPanel(mapEvent,chosen);
   const own=saved.map(id=>byId.get(id)).filter(r=>r&&r.family===active.family);
   $('saved-races').hidden=!own.length;
-  $('saved-races').innerHTML=savedPanel(own,chosen);
+  $('saved-races').innerHTML=savedPanel(own,chosen)+(saved.length?btn('forget','Rensa alla sparade lopp'):'');
   if(camera)$('camera').value=camera;
   if(duration)$('duration').value=duration;
   search();register();
@@ -143,7 +143,7 @@ function downloadPlan(){
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function registerPanel(){
-  return title('Resultatdatabas','search')+`<div class="controls">
+  return title('Resultatdatabas','database')+`<div class="controls">
     <label class="grow">Sök<input id="filter" type="search" placeholder="Namn, tid eller placering"></label>
     <label>År<select id="regYear">${options([['','Alla år'],...yearOptions],active.year)}</select></label>
     <label>Klass<select id="regSex">${options(sexOptions,'')}</select></label>
@@ -169,15 +169,13 @@ function method(){
   const splits=active.rows.reduce((s,r)=>s+r.pass.slice(1,-1).filter(Boolean).length,0);
   return title('Så fungerar analysen')+`<details open><summary>Underlag och täckning</summary>
     <p>${context(active)} har ${active.rows.length} poster, ${active.fin.length} målgångar och ${splits} registrerade mellantider. ${active.fin.filter(r=>r.complete).length} målgångar har tider från samtliga mellanliggande kontroller.</p>
-    <p>För den här upplagan visas namn för ${active.rows.filter(r=>r.name).length} startande. Resultat utan användbart namn och poster för dem som inte startade visas med kod.</p>
     <p>Totalt ${fmt(n)} poster i 24 listor 2021–2026. Varje lista har stämts av mot hela tävlingen hos <a href="${source(active)}" rel="noopener noreferrer" target="_blank">Race Result</a>. Källan är tävling ${active.source}, distansgrupp ${active.family}. <a href="https://www.ukapain.se/resultat" target="_blank" rel="noopener noreferrer">Arrangörens resultatarkiv</a>.</p></details>
     <details><summary>Placeringar, mellantider och jämförelser</summary>
     <p>Sluttiden är tiden från gemensam start för placerade resultat. Klassplatsen kommer från listan. Totalplaceringar och kontrollplaceringar beräknas som ett plus antalet snabbare tider. Lika tider får samma placering. En registrerad tid på ett brutet lopp räknas aldrig som målgång.</p>
     <p>Delsträckor kräver två intilliggande mätningar. Start anges som noll. Sista delsträckan är ingen separat spurtmätning. Saknade tider markeras med streck. Profilen och kartan visar placering bland alla med registrerad tid vid respektive kontroll. Placeringsexpressen jämför fullföljande med komplett tidsserie. För en egen delsträcka krävs mätningar vid båda ändpunkterna och målgång. Fart och tempo använder nominella kilometer från distans och kontrollnamn, även för 100 miles (160,93 km). Faktisk löpsträcka kan avvika.</p>
     <p>Fältets och klassernas medianer bygger på minst fem tider, kvartiler på tio och deciler på tjugo. För jämförelser mellan olika år gäller fältet i respektive upplaga. Årsvisa banversioner har inte verifierats.</p></details>
     <details><summary>Kartor och höjder</summary><p>Terrängmotorn använder arrangörens fyra GPX-spår i kartregistret för 2025 och ortofoto från Lantmäteriet. Bilden visar en illustrerad sommarterräng. UKA:s höjder bygger på Copernicus GLO-30. Kontrollerna projiceras på referensspåret efter relativ distans. Lägen och avstånd mellan löparna är uppskattningar. Kartan är avsedd för uppspelning.</p></details>
-    <details id="privacy"><summary>Integritet och rättelser</summary><p>Namnen kommer från tävlingens resultatlistor. Åldersuppgifter saknas. Varje resultat har en egen kod. Vi kopplar inte ihop deltagare mellan olika år.</p>
-    <p>Vill du dölja ditt namn eller rätta ett resultat? <a href="mailto:stefan.stebe3@gmail.com?subject=UKA%20PAIN">Mejla Stefan Bengtsson</a> och ange år, distans och resultatkod. Du kan också använda länken i din resultatprofil.</p><p>Dina sparade koder finns bara i din webbläsare. <a href="https://www.loppanalys.se/integritet/">Läs mer om hur vi behandlar uppgifterna</a></p>${btn('forget','Ta bort sparade koder')}</details>`;
+`;
 }
 function render(){
   const e=active;
@@ -242,23 +240,6 @@ function paintClubs(input){
   });
   $('clubResults').innerHTML=clubResults(active,visible.map(b=>active.clubs[b.value]));
 }
-function showInfo(id){
-  const methods={
-    starters:['Startande','Alla målgångar och registrerade avbrott. Ej start ingår inte.'],
-    finishers:['Fullföljande','Vi kräver både en numerisk klassplacering och en positiv officiell måltid. Andelen räknas av de startande.'],
-    dnf:['Brutna lopp','Tidtagaren har markerat DNF. En eventuell klocktid avser senaste registrering och används aldrig som sluttid.'],
-    median:['Mediantider','Den mittersta tiden i varje sorterad grupp. Vid jämnt antal används medelvärdet av mittparet. K och M är tidtagarens klasser.'],
-    fastest:['Snabbaste tider','Kortaste registrerade måltid totalt och per tävlingsklass.'],
-    search:['Sök löpare','Sök på namn, resultatkod, sluttid eller exempelvis ”plats 5”. Du kan välja alla år för en distans. Samma namn kan tillhöra olika personer. Varje resultat visas för sig.'],
-    duel:['Direktjämförelse','De två första valen jämförs på gemensamma kontroller. Luckan är första löparens tid minus den andras. Välj en passering för att öppna den i 3D.'],
-    map:['Kartduell','Positionen beräknas mellan två kända passeringar på referensspåret. Klicka på tiderna eller dra i höjdprofilen. Vid gruppföljning styr den främsta löparen tidsvalet.'],
-    segments:['Delsträckor','Varje deltid är skillnaden mellan två intilliggande mätpunkter för samma löpare. Placeringar jämförs inom den grupp som har hela tidsserien.'],
-    planning:['Loppplan','Medianen av varje sträckas andel av löparens sluttid normaliseras till din löptid. Om referensgruppen är för liten används jämn fart.'],
-    distribution:['Statistik','Välj en klass för att avgränsa fältet. Percentiler beräknas med linjär interpolation mellan de sorterade tiderna. Endast målgångar ingår i tidsfördelningen.'],
-    history:['Historik','Distansfamiljen omfattar även äldre distansnamn. Varje år bedöms separat. Olika banor kan ha samma distansnamn.']
-  };
-  const [name,body]=methods[id];$('infoTitle').textContent=name;$('explain').textContent=body;$('info').showModal();
-}
 function clearRegister(){
   $('filter').value='';$('regYear').value=active.year;$('regSex').value='';$('regStatus').value='';$('sort').value='time';
   filterBin=null;savedOnly=false;registerPage=0;
@@ -306,7 +287,7 @@ function action(type,value,b){
     case 'profile':person=r;anchor='runner-analysis';break;
     case 'closeProfile':person=null;anchor='runner-finder';break;
     case 'save':saved=saved.includes(value)?saved.filter(v=>v!==value):[...saved,value];persist();break;
-    case 'forget':saved=[];persist();notice('Alla sparade koder har tagits bort.');break;
+    case 'forget':saved=[];persist();notice('Alla sparade lopp har tagits bort.');break;
     case 'favorites':favs=!favs;if(favs){$('query').value='';$('findYear').value='';$('findSex').value=''}return search();
     case 'allHits':clearRegister();$('filter').value=$('query').value;$('regYear').value=$('findYear').value;$('regSex').value=$('findSex').value;savedOnly=favs;register();return scroll('results-database');
     case 'regReset':clearRegister();return register();
@@ -344,7 +325,7 @@ function wire(){
     const b=ev.target.closest('button');
     if(!b)return;
     const d=b.dataset;
-    if(d.help)return showInfo(d.help);
+
     if(d.bin){clearRegister();filterBin=[+d.bin,+d.bin + +d.size];$('regSex').value=sex;register();scroll('results-database');return}
     if(d.action)action(d.action,d.value,b);
   });

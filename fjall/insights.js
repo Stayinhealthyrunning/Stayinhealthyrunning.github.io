@@ -1,6 +1,6 @@
 import {field,fmt,tm,pace,rankIndex,pct,q,mean,signed,resultText} from './field.js?v=fjall2';
 import {plot,ticks,hint,sub,table,routePlot,esc,bar} from './charts.js?v=fjall2';
-import {btn,title,link,sexText,kpi} from './panels.js?v=fjall2';
+import {btn,title,link,sexText,kpi} from './panels.js?v=help8';
 
 const select=(id,label,pairs,chosen)=>`<label>${label}<select id="${id}">${pairs.map(([v,t])=>`<option value="${v}" ${chosen===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
 const pm=n=>n==null?'–':(n>0?'+':'')+n;
@@ -41,7 +41,7 @@ export function stretch(e,sex,from=0,to=e.x.length-1,metric='time',detail=false)
   const rows=sprint.map(({r,t,gain,place,delta,index})=>[link(r),place,!e.track?tm(t):btn('watch',tm(t),r.id+':'+r.pass[from],'link'),pace(t,km),signed(delta),fmt(index)+' %',pm(gain),tm(r.t)]);
   const body=table(['Löpare','Sträckplats','Deltid','Tempo','Mot median','Fartindex','Vunna platser','Sluttid'],rows);
   const actions=(items.length>5?btn('expandInterval',detail?'Visa topp fem':'Visa alla '+items.length):'');
-  return title('Välj en egen delsträcka','segments')+hint(sexText(sex)+' · '+e.label+' '+e.year+'. Välj två kontroller och se vilka som var snabbast mellan dem.')+
+  return title('Välj en egen delsträcka','interval')+hint(sexText(sex)+' · '+e.label+' '+e.year+'. Välj två kontroller och se vilka som var snabbast mellan dem.')+
     `<div class="intervalGrid"><div>${controls}<div class="metrics">${kpi('Distans',fmt(km,2)+' km','Nominellt')}${kpi('I urvalet',items.length,'Fullföljande med båda tiderna')}${kpi('Median',tm(med),'Deltid')}${kpi('Tidsspridning',variety,'P75 minus P25')}</div></div>${map}</div>`+
     (!e.track?'':hint('Rött visar vald del av referensspåret. Kontrollernas lägen är ungefärliga. Klicka på en deltid för att följa löparen från den första kontrollen.'))+
     (items.length?body+`<div class="actions">${actions}</div>`:hint('Inga målgångar har båda dessa tider i urvalet.'))+
@@ -100,7 +100,7 @@ export function classes(e){
   const groups=['K','M'].map(s=>field(e,s));
   const palette=['#2261c0','#a32f87'];
   const legend=hint('<b class="blue">Kvinnor</b> och <b class="purple">män</b> · minst fem tider per mätpunkt.');
-  const intro=title('Klasser och fart genom loppet','distribution');
+  const intro=title('Klasser och fart genom loppet','classes');
   if(!e.measured)return intro+hint('Kontrolltider saknas för den här upplagan.');
   const traces=(fn,desc,format=v=>fmt(v)+' %')=>plot(groups.map((g,i)=>({values:[null,...g.legs.map(l=>l.values.length>=5?fn(l):null)],color:palette[i]})),ticks(e),format,desc)+legend;
   const pacePlot=sub('Mediantempo per delsträcka',traces(l=>l.median/l.km,'Mediantempo för fullföljande per klass',v=>tm(v).replace(/^0:/,'')+' /km'));
@@ -114,7 +114,7 @@ export function classes(e){
     return n+' · '+pct(n,g.start);
   })]))+hint('En senare passering visar även att löparen tog sig minst så här långt. Andel av startande i varje klass.'));
   return intro+`<div class="grid2">${pacePlot}${retention}${flow}${dnf}</div>`+
-    hint('Klasserna följer tidtagarens dam- och herrindelning. Ålder ingår inte i den publicerade analysen.');
+    hint('Klassindelningen följer tidtagarens resultatlista.');
 }
 
 export function clubPanel(e){
