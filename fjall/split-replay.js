@@ -20,7 +20,7 @@ export function distanceDuel(box,e,selected,tracks){
     ${laps?'<p><b>'+laps+' varv</b> · Varvning vid Västerås SOK. '+(e.measured?'Registrerade varv används när de finns.':'Endast sluttider finns för denna lista.')+'</p>':''}
     <div class="actions">${controls}<a href="#runner-finder">Välj löpare själv</a>${selected.length?btn('clear','Rensa val'):''}</div>`;
   if(window.kullaMap||window.raceMaps){
-    box.querySelector('.actions').insertAdjacentHTML('afterend',window.kullaMap?.ask(e)||window.raceMaps.info(e));
+    box.querySelector('.actions').insertAdjacentHTML('afterend',(window.kullaMap?.ask(e)||window.raceMaps.info(e))+(window.kullaMap&&ref?.archiveTrace?'<p>Källa · <a href="'+ref.sourceUrl+'">ITRA via Trace de Trail</a></p>':''));
     if(ref&&!valid)drawCourse(box,e,colors,0);
   }
   if(!valid){

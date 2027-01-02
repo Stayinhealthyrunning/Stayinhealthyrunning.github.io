@@ -9,7 +9,7 @@ if(release==='2026'&&lists.some(m=>m.year===2026&&m.rows>0)){
   for(const name of ['nav','controls','results']){
     document.getElementById('fallback-'+name).replaceWith(document.getElementById('ready-'+name).content.cloneNode(true));
   }
-  import('./race.js?v=geo16').catch(()=>{
+  import('./race.js?v=geo18').catch(()=>{
     document.getElementById('sections').textContent='Resultatdelen kunde inte öppnas. Bananalysen finns nedan.';
     if(!document.getElementById('map-duel')){
       const box=document.createElement('section');box.id='map-duel';document.querySelector('main').append(box);

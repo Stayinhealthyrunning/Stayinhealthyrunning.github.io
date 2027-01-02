@@ -1,9 +1,9 @@
 (() => {
   const routes=window.referenceCourses||[];
   const nearest=(arr,y)=>arr.sort((a,b)=>Math.abs(a.year-y)-Math.abs(b.year-y))[0];
-  const find=e=>e.year>=2024&&e.year<=2026?nearest(routes.filter(r=>r.family===e.family),e.year):undefined;
+  const find=e=>e.family===161&&e.year===2019?routes.find(r=>r.year===2019&&r.family===161):e.year>=2024&&e.year<=2026?nearest(routes.filter(r=>r.family===e.family),e.year):undefined;
   const plan=c=>{
-    const route=c.reference?c:nearest(routes.filter(r=>c.label.startsWith(r.label+' · ')),c.year);
+    const route=c.reference?c:c.label==="100 miles"&&c.year===2019?find({year:2019,family:161}):nearest(routes.filter(r=>c.label.startsWith(r.label+' · ')),c.year);
     if(!route)return c;
     return {...route,year:c.year,trackYear:route.year,label:c.label};
   };

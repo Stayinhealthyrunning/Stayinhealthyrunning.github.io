@@ -49,7 +49,7 @@ function course(){
   if(window.raceMaps)$('route').insertAdjacentHTML('beforeend',window.raceMaps.info(c))
   $('backgroundMap').onclick=()=>openMap(c)
   openMap(c)
-  let a=document.createElement('a');a.href=c.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Arrangörens baninformation';$('route').append(a)
+  let a=document.createElement('a');a.href=c.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent=c.archiveTrace?'Visa spåret på Trace de Trail':'Arrangörens baninformation';$('route').append(a)
   $('mode').textContent='Höjdprofil och kartduell · egna tider'
   path=p.map((v,i)=>(i?'L':'M')+(14+372*v[0]/1000/c.km).toFixed(1)+' '+v[7].toFixed(1)).join('')
  }
