@@ -1,4 +1,4 @@
-import {reference,drawCourse} from './route2.js?v=geo13';
+import {reference,drawCourse} from './route2.js?v=geo16';
 import {replayRows,tm,fmt,podium} from './field.js?v=trail7';
 import {esc,badge} from './charts.js?v=fjall2';
 import {btn} from './panels.js?v=trail7';
@@ -19,8 +19,8 @@ export function distanceDuel(box,e,selected,tracks){
     <p>${ref?'Referensbana '+ref.label+' · '+ref.year+' · '+fmt(ref.km,2)+' km. Markörerna följer andelen av distansen. Sträckningen kan skilja sig från tävlingsåret.':'Verifierad banlinje saknas för den här upplagan. Följ löparna längs distansskalan.'} ${e.measured?'Vi använder registrerade passeringar och sluttider.':'Uppspelningen bygger på sluttider.'} Mellan mätpunkterna uppskattas läget med jämn fart.</p>
     ${laps?'<p><b>'+laps+' varv</b> · Varvning vid Västerås SOK. '+(e.measured?'Registrerade varv används när de finns.':'Endast sluttider finns för denna lista.')+'</p>':''}
     <div class="actions">${controls}<a href="#runner-finder">Välj löpare själv</a>${selected.length?btn('clear','Rensa val'):''}</div>`;
-  if(window.kullaMap){
-    box.querySelector('.actions').insertAdjacentHTML('afterend',window.kullaMap.ask(e));
+  if(window.kullaMap||window.raceMaps){
+    box.querySelector('.actions').insertAdjacentHTML('afterend',window.kullaMap?.ask(e)||window.raceMaps.info(e));
     if(ref&&!valid)drawCourse(box,e,colors,0);
   }
   if(!valid){

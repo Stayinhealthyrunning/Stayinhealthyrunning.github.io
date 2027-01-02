@@ -1,5 +1,6 @@
 export function reference(e){
  const area=document.body.dataset.area;
+ if(window.raceMaps)return window.raceMaps.select(e);
  if(area==='kulla')return window.kullaMap?.find(e);
  if(area==='harno'||area==='hoga')return window.referenceCourses?.find(t=>t.label===e.km+' km'&&e.family===e.km);
  if(area!=='sand')return;

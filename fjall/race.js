@@ -1,4 +1,4 @@
-import {distanceDuel} from './split-replay.js?v=geo13';
+import {distanceDuel} from './split-replay.js?v=geo16';
 let referenceTracks={};
 import {resultsFor} from './provider.js';
 const trail=['sand','eco','harno','hoga','black','kulla'].includes(document.body.dataset.area);
@@ -191,13 +191,13 @@ function render(){
   $('distances').innerHTML=editions.filter(o=>o.year===e.year).sort((a,b)=>b.family-a.family).map(o=>`<button data-action="openEdition" data-value="${o.key}" aria-pressed="${o===e}">${o.label}</button>`).join('');
   $('summaryContext').textContent=context(e);
   $('facts').innerHTML=facts(e);
-  $('qualifier').textContent=`${e.rows.length} resultatposter · ${e.rows.reduce((s,r)=>s+r.pass.slice(1,-1).filter(Boolean).length,0)} mellantider · ${provider(e)}${e.provider==='rr'?(e.timing==='chip'?' · nettotid':' · bruttotid'):''} · ${e.track?.official&&e.year===2026?'Officiell GPX 2026':e.track?'GPX '+e.track.year:document.body.dataset.area==='idre'?(e.family===45?'3D på valbart referensspår':'Uppspelning på distansskala'):window.kullaMap?.find(e)?'GPX '+window.kullaMap.find(e).year:trail?'Uppspelning efter distans':'Karta saknas'}`;
+  $('qualifier').textContent=`${e.rows.length} resultatposter · ${e.rows.reduce((s,r)=>s+r.pass.slice(1,-1).filter(Boolean).length,0)} mellantider · ${provider(e)}${e.provider==='rr'?(e.timing==='chip'?' · nettotid':' · bruttotid'):''} · ${e.track?.official&&e.year===2026?'Officiell GPX 2026':e.track?'GPX '+e.track.year:document.body.dataset.area==='idre'?(e.family===45?'3D på valbart referensspår':'Uppspelning på distansskala'):window.kullaMap?.find(e)?'GPX '+window.kullaMap.find(e).year:window.raceMaps?.select(e)?'GPX · referensbana':trail?'Uppspelning efter distans':'Karta saknas'}`;
   const section=(id,t='',cls='box')=>`<section class="${cls}" id="${id}">${t}</section>`;
   $('sections').innerHTML=section('runner-finder',finder())+section('saved-races')+section('runner-analysis')+section('direct-comparison')+section('map-duel')+section('personal-plan',planPanel())+
     section('field-overview')+section('segments')+section('interval')+section('standouts')+section('class-analysis',e.openClass?hint('Klassindelning saknas för den här upplagan.'):classes(e))+
     (e.clubs.length?section('club-analysis',clubPanel(e)):'')+section('course',window.kullaMap?.profile(e)||courseDetail(e))+section('course-history')+section('results-database',registerPanel())+section('methodology',method());
   $('goToSection').innerHTML=options([
-    ['','Gå till analys …'],['runner-finder','Sök löpare'],['direct-comparison','Direktjämförelse'],['map-duel',e.track?'Kartduell i 3D':window.kullaMap?.find(e)?'Kartduell':'Följ loppet'],['personal-plan','Personlig loppplan'],
+    ['','Gå till analys …'],['runner-finder','Sök löpare'],['direct-comparison','Direktjämförelse'],['map-duel',e.track?'Kartduell i 3D':(window.kullaMap?.find(e)||window.raceMaps?.select(e))?'Kartduell':'Följ loppet'],['personal-plan','Personlig loppplan'],
     ['field-overview','Statistik och placeringar'],['segments','Delsträckelabbet'],...(e.measured?[['interval','Egen delsträcka'],['standouts','Lopp som sticker ut']]:[]),
     ['class-analysis','Klasser och fart'],...(e.clubs.length?[['club-analysis',e.clubs.length===1?'Klubbstatistik':'Klubbjämförelse']]:[]),['course','Bana och höjdprofil'],
     ['course-history','Historik'],['results-database','Resultatdatabas'],['methodology','Källor och metod']
@@ -384,7 +384,13 @@ async function init(){
   referenceTracks=tracks;
   editions=lists.map(m=>{
     const key=m.year+'-'+m.family;
-    if(results[key])return edition(m,results[key],tracks[m.route]);
+    if(results[key]){
+      if(document.body.dataset.area==='idre'&&!m.route){
+        const ref=lists.filter(x=>x.family===m.family&&x.route&&tracks[x.route]).sort((a,b)=>Math.abs(a.year-m.year)-Math.abs(b.year-m.year))[0];
+        if(ref)return edition({...m,route:ref.route},results[key],tracks[ref.route]);
+      }
+      return edition(m,results[key],tracks[m.route]);
+    }
     return {...m,key};
   });
   if(editions.some(e=>e.family===requested().family&&!Array.isArray(e.rows)))throw Error('Ofullständig serie');

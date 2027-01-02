@@ -14,19 +14,20 @@ function race(){
  eventData.courses=eventData.courses.filter(x=>!x.reference).concat(refs)
  const select=$('course');select.replaceChildren()
  function group(label,items,offset){if(!items.length)return;let g=document.createElement('optgroup');g.label=label;items.forEach((v,i)=>{let o=document.createElement('option');o.value=String(offset+i);o.textContent=(v.reference?'Referens · ':'')+v.year+' · '+v.label;g.append(o)});select.append(g)}
- group('Godkända banreferenser – egna tider',refs,historical)
+ group('Referensbanor – egna tider',refs,historical)
  group('Historiska distanser – egna tider',eventData.courses.slice(0,historical),0)
  select.value=String(refs.length?historical:0);course()
 }
 function course(){
  if(geoMap){geoMap.remove();geoMap=null;geoMarkers=[]} c=eventData.courses[+$('course').value];if(!c)return;
+ if(window.raceMaps)c=window.raceMaps.plan(c);
  if(window.kullaMap)c=window.kullaMap.plan(c);
  p=c.points;$('km').value=$('elapsed').value=''
  $('a').value=h(Math.round(c.km*8));$('b').value=h(Math.round(c.km*9));$('stop').value=0
  $('laps').hidden=eventData.id!==3;$('interval').hidden=!$('laps').hidden;$('count').value=eventData.id===3?({'10 miles':1,'20 miles':2,'Instegsultra 48 km':3,'50 miles':5,'100 miles':10}[c.label]??1):1
  $('note').innerHTML='Planering med egna tider · '+(c.officialTotal?'Underlaget omfattar '+c.rows+' av '+c.officialTotal+' poster i listan. ':c.rows===null?'Endast antal per år finns. ':'Underlaget innehåller '+c.rows+' poster för detta val. ')+'<a href="#archive">Se alla år och begränsningar ↓</a>'
  if(c.reference){
-  $('note').textContent=window.kullaMap?'Kullamannen · GPX '+c.trackYear+' · '+fmt(c.km,2)+' km längs spåret. '+(c.year!==c.trackYear?'Referensbanan kan skilja sig från tävlingsåret.':''):'Banreferens · '+c.year+' · Härlett från arrangörens original-GPX, godkänt för publicering. Inte knuten till historiska resultat. '+(c.notes||'')
+  $('note').textContent=c.flatData?'Preliminär bana 2027 · '+c.label+' · Kartlinjen mäter '+fmt(c.km,2)+' km. Tidsplanen följer kartans längd. Höjddata saknas.':window.raceMaps?'Banreferens · '+(c.refLabel||c.label)+' · '+c.trackYear+' · '+fmt(c.km,2)+' km. Sträckningen kan skilja sig från tävlingsåret. '+(c.notes||''):window.kullaMap?'Kullamannen · GPX '+c.trackYear+' · '+fmt(c.km,2)+' km längs spåret. '+(c.year!==c.trackYear?'Referensbanan kan skilja sig från tävlingsåret.':''):'Banreferens · '+c.year+' · Härlett från arrangörens original-GPX, godkänt för publicering. Inte knuten till historiska resultat. '+(c.notes||'')
  }else{
   $('note').append(' · Ingen banlinje är verifierad för detta historiska val.')
  }
@@ -45,14 +46,20 @@ function course(){
   let line=p.map((v,i)=>(c.segments.includes(i)?'M':'L')+v[5].toFixed(2)+' '+v[6].toFixed(2)).join('')
   $('route').innerHTML='<small class="refLabel">Banreferens · nord uppåt</small><div id="routeSketch">'+svg('0 0 380 310','<path stroke="var(--light)" fill="none" stroke-width="2" d="'+line+'"/>'+dots('map'))+'</div><div id="geoMap" hidden aria-label="Interaktiv referenskarta"></div><button id="backgroundMap" type="button">Visa på geografisk karta</button><p class="mapDetails" id="mapStatus" role="status">Banlinjen och höjdprofilen fungerar även utan extern karttjänst.</p>'
   if(window.kullaMap)$('route').insertAdjacentHTML('beforeend',window.kullaMap.ask(c))
+  if(window.raceMaps)$('route').insertAdjacentHTML('beforeend',window.raceMaps.info(c))
   $('backgroundMap').onclick=()=>openMap(c)
   openMap(c)
   let a=document.createElement('a');a.href=c.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Arrangörens baninformation';$('route').append(a)
   $('mode').textContent='Höjdprofil och kartduell · egna tider'
   path=p.map((v,i)=>(i?'L':'M')+(14+372*v[0]/1000/c.km).toFixed(1)+' '+v[7].toFixed(1)).join('')
  }
+ if(c.flatData){path='M14 50H386';$('mode').textContent='Distans och kartduell · egna tider';$('mapStatus').textContent='Laddar karta…'}
+ if(!p&&window.raceMaps){
+   $('route').innerHTML=window.raceMaps.info(c);
+   $('route').hidden=false;
+ }
  $('profile').innerHTML=svg('0 0 400 105','<path fill="var(--light)" opacity=".15" d="'+path+'V96H14Z"/><path fill="none" stroke="var(--light)" stroke-width="1.5" d="'+path+'"/>'+dots('pr'))
- if(p){let m=document.createElement('small');m.textContent='0–'+fmt(c.km,2)+' km · '+Math.round(Math.min(...p.map(v=>v[3])))+'–'+Math.round(Math.max(...p.map(v=>v[3])))+' m ö.h. (utjämnad profil)';m.style.cssText='display:block;color:#e2e8e4;padding:0 10px 8px';$('profile').append(m)}
+ if(p&&!c.flatData){let m=document.createElement('small');m.textContent='0–'+fmt(c.km,2)+' km · '+Math.round(Math.min(...p.map(v=>v[3])))+'–'+Math.round(Math.max(...p.map(v=>v[3])))+' m ö.h. (utjämnad profil)';m.style.cssText='display:block;color:#e2e8e4;padding:0 10px 8px';$('profile').append(m)}
  update()
 }
 function coordinates(v,course=c){return [course.origin[0]-v[2]/111195,course.origin[1]+v[1]/(111195*course.origin[2])]}
@@ -83,7 +90,7 @@ async function openMap(course){
   $('mapStatus').textContent='Zooma och panorera kartan. Kartduellen visar två egna tidsplaner, inte registrerade löparpositioner.'
   button.onclick=()=>{geoMap.remove();geoMap=null;geoMarkers=[];$('geoMap').hidden=true;$('routeSketch').hidden=false;button.textContent='Visa på geografisk karta';button.onclick=()=>openMap(course);$('mapStatus').textContent='Banlinje utan extern bakgrundskarta.'}
   if(plans)draw()
- }catch(e){if(c!==course||!button.isConnected)return;if(geoMap){geoMap.remove();geoMap=null}geoMarkers=[];$('geoMap').hidden=true;$('routeSketch').hidden=false;button.disabled=false;$('mapStatus').textContent='Kartan kunde inte laddas. Banlinjen och höjdprofilen är fortfarande tillgängliga.'}
+ }catch(e){if(c!==course||!button.isConnected)return;if(geoMap){geoMap.remove();geoMap=null}geoMarkers=[];$('geoMap').hidden=true;$('routeSketch').hidden=false;button.disabled=false;$('mapStatus').textContent='Kartan kunde inte laddas. Banlinjen är fortfarande tillgänglig.'}
 }
 function point(x,k){
  if(!p)return 0
@@ -104,14 +111,14 @@ function update(){
  let x=i===n?c.km:eventData.id===3?c.km*i/n:i*+$('step').value,g=point(x,4),arrival=Math.round((total-(n-1)*stop)*(x+g/100)/(c.km+gain/100))+Math.max(0,i-1)*stop
  return {x,g,arrival,leave:arrival+(i&&i<n?stop:0)}
  }))
- let a=plans[0],items=[[p?'Spårlängd':'Distans',fmt(c.km,2)+' km'],[p?'Stigning ≈':'Etapper',p?Math.round(gain)+' m':n],['Tempo A / km',time(Math.round(A/c.km)).replace(/^00:/,'')],['Paus totalt',(n-1)*stop/60+' min'],['Målgång A',end(A)]]
+ let a=plans[0],items=[[p?'Spårlängd':'Distans',fmt(c.km,2)+' km'],[p&&!c.flatData?'Stigning ≈':'Etapper',p&&!c.flatData?Math.round(gain)+' m':n],['Tempo A / km',time(Math.round(A/c.km)).replace(/^00:/,'')],['Paus totalt',(n-1)*stop/60+' min'],['Målgång A',end(A)]]
  $('facts').innerHTML=items.map(([l,v])=>'<div>'+l+'<b>'+v+'</b></div>').join('')
- let rows=a.slice(1).map((v,i)=>[fmt(v.x,3),...(p?[Math.round(v.g-a[i].g)]:[]),time(v.arrival-a[i].leave),time(v.arrival),end(v.arrival),time(plans[1][i+1].arrival)])
- lines=[['km',...(p?['Upp ≈ m']:[]),'Rörelse A','Totalt A','Klockan A','Totalt B'],...rows]
+ let rows=a.slice(1).map((v,i)=>[fmt(v.x,3),...(p&&!c.flatData?[Math.round(v.g-a[i].g)]:[]),time(v.arrival-a[i].leave),time(v.arrival),end(v.arrival),time(plans[1][i+1].arrival)])
+ lines=[['km',...(p&&!c.flatData?['Upp ≈ m']:[]),'Rörelse A','Totalt A','Klockan A','Totalt B'],...rows]
  $('head').innerHTML='<tr>'+lines[0].map(x=>'<th>'+x+'</th>').join('')+'</tr>'
  $('rows').innerHTML=rows.map((r,i)=>'<tr><td><button data-i="'+(i+1)+'">'+r[0]+'</button></td>'+r.slice(1).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
  let j=1;for(let i=2;i<=n;i++)if(a[i].g-a[i-1].g>a[j].g-a[j-1].g)j=i
- $('insight').textContent=(p?'Mest stigning mellan '+fmt(a[j-1].x)+' och '+fmt(a[j].x)+' km, cirka '+Math.round(a[j].g-a[j-1].g)+' m. ':eventData.id===3?'Varje varv blir '+fmt(c.km/n,3)+' km. ':'')+'Plan A kräver '+time(Math.round((A-(n-1)*stop)/c.km)).replace(/^00:/,'')+' per km i rörelse. '+(A===B?'Planerna är lika långa.':'A når mål '+time(Math.abs(A-B))+(A<B?' före':' efter')+' B.')
+ $('insight').textContent=(p&&!c.flatData?'Mest stigning mellan '+fmt(a[j-1].x)+' och '+fmt(a[j].x)+' km, cirka '+Math.round(a[j].g-a[j-1].g)+' m. ':eventData.id===3?'Varje varv blir '+fmt(c.km/n,3)+' km. ':'')+'Plan A kräver '+time(Math.round((A-(n-1)*stop)/c.km)).replace(/^00:/,'')+' per km i rörelse. '+(A===B?'Planerna är lika långa.':'A når mål '+time(Math.abs(A-B))+(A<B?' före':' efter')+' B.')
  $('bar').max=Math.max(A,B);draw();insights()
 }
 function insights(){
@@ -143,9 +150,9 @@ function pos(a,s){
 function draw(){
  let xs=plans.map(a=>pos(a,t));$('bar').value=Math.floor(t);$('clock').textContent=time(Math.floor(t))
  $('readout').textContent=xs.map((x,i)=>'AB'[i]+' · '+fmt(x,2)+' km'+(x>=c.km?' i mål':plans[i].some(v=>t>=v.arrival&&t<v.leave)?' paus':'')).join('   /   ')
- $('gap').textContent='Avstånd längs banan · '+fmt(Math.round(Math.abs(xs[0]-xs[1])*1000))+' m'+(p?'   /   A på cirka '+Math.round(point(xs[0],3))+' m ö.h.':'')
+ $('gap').textContent='Avstånd längs banan · '+fmt(Math.round(Math.abs(xs[0]-xs[1])*1000))+' m'+(p&&!c.flatData?'   /   A på cirka '+Math.round(point(xs[0],3))+' m ö.h.':'')
  for(let id of p?['map','pr']:['pr']){
- let pts=xs.map(x=>id==='map'?[point(x,5),point(x,6)]:[14+372*x/c.km,p?point(x,7):50])
+ let pts=xs.map(x=>id==='map'?[point(x,5),point(x,6)]:[14+372*x/c.km,p&&!c.flatData?point(x,7):50])
  let close=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1])<21
  pts.forEach(([x,y],i)=>$(id+'AB'[i]).setAttribute('transform','translate('+x+' '+Math.max(11,Math.min(id==='map'?299:94,y+(close?i*22-11:0)))+')'))
  }
